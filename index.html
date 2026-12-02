@@ -83,6 +83,7 @@ table.t input,table.t select{min-height:34px;padding:5px 6px}
 .warn{color:var(--red);font-weight:600;font-size:13px}
 .ok{color:var(--grn);font-weight:600;font-size:13px}
 .reg h3{margin:4px 0 6px;font-size:16px;color:var(--c2);display:flex;gap:8px;align-items:center}
+.syncb{margin-inline-start:auto;background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap}.syncb.err{background:#fee2e2;color:#991b1b}.syncb.off{opacity:.75}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:9px 16px;border-radius:10px;z-index:100;display:none;max-width:90vw}
 /* modal */
 .mod{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto}
@@ -134,7 +135,7 @@ canvas.sig{border:1px dashed #94a3b8;border-radius:10px;width:100%;height:200px;
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">🕌 مساعد المهندس</div><nav id="tabs"></nav></header>
+<header class="top"><div class="brand">🕌 مساعد المهندس</div><nav id="tabs"></nav><button id="syncBtn" class="syncb" hidden></button></header>
 <main id="app"><div class="card">جارٍ التحميل…</div></main>
 <div id="preview"><div class="pv-bar"><b id="pvTitle">معاينة</b><span class="sp"></span><button class="btn sm" id="pvPrint">🖨️ طباعة / حفظ PDF</button><button class="btn sm sec" id="pvWord">⬇️ تنزيل Word</button><button class="btn sm ghost" style="color:#fff;border-color:#64748b" id="pvClose">✕ إغلاق</button></div><div id="pvBody"></div></div>
 <div id="toast"></div>
@@ -172,13 +173,14 @@ const DB={db:null,mem:{items:new Map(),photos:new Map()},ok:true,
  async getPhoto(id){if(!this.ok)return this.mem.photos.get(id);return this.tx('photos','readonly',s=>s.get(id))},
  async putPhoto(id,d){if(!this.ok){this.mem.photos.set(id,d);return}return this.tx('photos','readwrite',s=>s.put(d,id))},
  async delPhoto(id){if(!this.ok){this.mem.photos.delete(id);return}return this.tx('photos','readwrite',s=>s.delete(id))},
+ async photoKeys(){if(!this.ok)return[...this.mem.photos.keys()];return this.tx('photos','readonly',s=>s.getAllKeys())},
  async allPhotos(){if(!this.ok)return[...this.mem.photos.entries()];const keys=await this.tx('photos','readonly',s=>s.getAllKeys());const out=[];for(const k of keys)out.push([k,await this.getPhoto(k)]);return out}
 };
 const S={items:new Map(),view:{tab:'home'},photoCache:new Map()};
 const byType=t=>[...S.items.values()].filter(x=>x.type===t);
 let saveTimers={};
-function save(o,now){o.updated=Date.now();S.items.set(o.id,o);clearTimeout(saveTimers[o.id]);const f=()=>DB.put(JSON.parse(JSON.stringify(o))).catch(e=>toast('تعذر الحفظ: '+e.message));if(now)return f();saveTimers[o.id]=setTimeout(f,400)}
-async function remove(o){await DB.del(o.id);S.items.delete(o.id);for(const pid of photoIdsOf(o)){await DB.delPhoto(pid);S.photoCache.delete(pid)}}
+function save(o,now){o.updated=Date.now();S.items.set(o.id,o);clearTimeout(saveTimers[o.id]);const f=()=>DB.put(JSON.parse(JSON.stringify(o))).catch(e=>toast('تعذر الحفظ: '+e.message));if(typeof scheduleSync==='function')scheduleSync();if(now)return f();saveTimers[o.id]=setTimeout(f,400)}
+async function remove(o){await DB.del(o.id);S.items.delete(o.id);{const t=S.items.get('tomb')||{id:'tomb',type:'meta',ids:{}};t.ids[o.id]=Date.now();S.items.set('tomb',t);await DB.put(t);if(typeof scheduleSync==='function')scheduleSync()}for(const pid of photoIdsOf(o)){await DB.delPhoto(pid);S.photoCache.delete(pid)}}
 async function photo(id){if(!id)return null;if(S.photoCache.has(id))return S.photoCache.get(id);const d=await DB.getPhoto(id);if(d)S.photoCache.set(id,d);return d}
 function photoIdsOf(o){const ids=[];(o.photoGroups||[]).forEach(g=>g.photos.forEach(p=>ids.push(p.id)));(o.pairs||[]).forEach(p=>{p.before&&ids.push(p.before);p.after&&ids.push(p.after)});(o.minutes||[]).forEach(m=>m.sig&&ids.push(m.sig));(o.delays||[]).forEach(d=>d.photo&&ids.push(d.photo));return ids}
 async function hydrate(root=document){for(const im of $$('img[data-pid]',root)){const d=await photo(im.dataset.pid);if(d)im.src=d}}
@@ -297,7 +299,7 @@ function alerts(){const A=[];const t=todayISO();const lim=+SET().reportDays||1;
   const last=(p.minutes||[]).map(m=>m.date).sort().at(-1);if(p.status!=='منتهي'&&(!last||daysBetween(last,t)>30))A.push({c:'',t:`لا توجد زيارة متابعة لمشروع «${p.name}» منذ أكثر من 30 يوماً`,go:()=>go('projects',p.id)})}
  for(const c of byType('corr')){if(overdueC(c))A.unshift({c:'r',t:`مراسلة متأخرة ${workDaysBetween(c.due,todayISO())} يوم عمل: ${c.subject} (${c.no})`,go:()=>go('corr',c.id)});else if(c.status==='جديدة'&&isMine(c)&&daysBetween(c.date,todayISO())>=2)A.push({c:'',t:`مراسلة جديدة لم يُبدأ بها: ${c.subject} (${c.no})`,go:()=>go('corr',c.id)})}
  for(const m of mosqueIndex().values())if(m.items.length&&m.lastVisit&&daysBetween(m.lastVisit,todayISO())>365)A.push({c:'i',t:`🕌 ${m.name}: لم يُزر منذ أكثر من سنة (آخر زيارة ${fmtD(m.lastVisit)})`,go:()=>go('mosques',m.key)});
- const hasData=[...S.items.values()].some(o=>['report','visit','project','corr'].includes(o.type));const lb=SET().lastBackup;if(hasData&&(!lb||daysBetween(lb,t)>=7))A.unshift({c:'',t:lb?`مضى ${daysBetween(lb,t)} يوم على آخر نسخة احتياطية. خذ نسخة الآن`:'لم تأخذ نسخة احتياطية بعد. خذ نسخة الآن حتى لا تضيع بياناتك',go:()=>go('settings')});
+ const hasData=[...S.items.values()].some(o=>['report','visit','project','corr'].includes(o.type));const lb=SET().lastBackup;if(hasData&&!syncOn()&&(!lb||daysBetween(lb,t)>=7))A.unshift({c:'',t:lb?`مضى ${daysBetween(lb,t)} يوم على آخر نسخة احتياطية. خذ نسخة الآن`:'لم تأخذ نسخة احتياطية بعد. خذ نسخة الآن حتى لا تضيع بياناتك',go:()=>go('settings')});
  return A}
 function vHome(app){app=fresh(app);const m=monthISO();const vis=byType('visit').filter(v=>(v.date||'').startsWith(m));const reps=byType('report').filter(r=>(r.visitDate||'').startsWith(m));const A=alerts();
  app.innerHTML=`<h2 class="pg">أهلاً ${esc(SET().name.split(' ')[0])} 👋<span class="sp"></span><span class="mut">${monthName(m)}</span></h2>
@@ -611,8 +613,8 @@ function vMonthly(app){app=fresh(app);const m=S.view.month2||(()=>{const d=new D
 /* ============ المبادرات ============ */
 const IST=['فكرة','قيد الإعداد','معروضة على رئيس القسم','معتمدة','قيد التنفيذ','منفذة'];
 function newInit(x={}){return Object.assign({id:'i'+uid(),type:'initiative',title:'',status:'فكرة',summary:'',problem:'',goals:'',steps:'',kpis:'',impact:'',cost:{rows:[],reserve:0,vat:0},created:Date.now()},x)}
-function seedInits(){return[newInit({title:'دليل صيانة المساجد بمحافظة البريمي',status:'قيد الإعداد',summary:'إعداد دليل عملي موحد لصيانة المساجد ومرافقها يُستخدم من المهندسين ومشرفي المساجد والوكلاء، يحدد البنود الدورية ومواصفات المواد المعتمدة وجداول الفحص.',problem:'تتكرر أعطال متشابهة في المساجد (تسرب السطح، تلف التمديدات، المكيفات، الصوت)، وتُعالج غالباً بعد حدوثها وبمواصفات متفاوتة، مما يرفع التكلفة ويؤخر الاستجابة.',goals:'توحيد مواصفات المواد وأعمال الصيانة في المحافظة\nالانتقال من الصيانة الطارئة إلى الصيانة الوقائية\nتسهيل إعداد التقارير والتكاليف التقديرية\nتمكين الوكلاء من الصيانة البسيطة بشكل صحيح',steps:'حصر الأعطال المتكررة من تقارير السنتين الأخيرتين – شهر\nإعداد مسودة الدليل (البنود، المواصفات، الجداول الدورية، قوائم الفحص) – شهران\nمراجعة المسودة مع رئيس القسم والمختصين بالمشاريع – أسبوعان\nتجربة الدليل على 10 مساجد في مناطق مختلفة – شهر\nاعتماد الدليل وتعميمه على المشرفين والوكلاء – أسبوعان',kpis:'انخفاض البلاغات الطارئة بنسبة 30% خلال سنة\nتوحيد مواصفات بنود الصيانة في جميع التكاليف التقديرية\nتعميم الدليل على جميع مشرفي المساجد',impact:'خفض تكاليف الصيانة وإطالة عمر المباني ورفع جاهزية المساجد.',cost:{rows:[{d:'طباعة الدليل (100 نسخة)',q:'',n:'100',p:'3'},{d:'ورشة تعريفية للمشرفين والوكلاء',q:'',n:'1',p:'150'}],reserve:0,vat:0}}),
- newInit({title:'الفحص الدوري لسلامة المساجد قبل رمضان والأعياد',status:'فكرة',summary:'حملة فحص مجدولة لسلامة المساجد الأكثر ازدحاماً قبل شهر رمضان وصلاتي العيدين، تشمل الكهرباء والتكييف والصوت والسلامة والعناصر الإنشائية.',problem:'تزداد كثافة المصلين في رمضان والأعياد، وأي عطل في التكييف أو الصوت أو الكهرباء، أو خطر إنشائي كسقوط جدار (كما في مصلى العيدين 30/180)، يؤثر على سلامة المصلين وراحتهم.',goals:'ضمان جاهزية المساجد والمصليات قبل المواسم\nاكتشاف المخاطر الإنشائية والكهربائية مبكراً\nإعداد قائمة صيانة عاجلة بالأولوية قبل الموسم',steps:'تحديد المساجد والمصليات ذات الكثافة المرتفعة في كل منطقة – قبل الموسم بشهرين\nجدولة زيارات الفحص حسب المنطقة باستخدام قائمة الفحص الموحدة – 3 أسابيع\nإصدار تقرير مجمع بالمخاطر والأولويات والتكلفة – أسبوع\nتنفيذ الصيانة العاجلة ومتابعتها – قبل الموسم بأسبوع',kpis:'فحص 100% من المساجد المستهدفة قبل الموسم\nمعالجة جميع البنود «الخطرة» قبل الموسم\nعدم تسجيل أعطال حرجة خلال الموسم',impact:'رفع مستوى السلامة وتحسين صورة الخدمة المقدمة للمصلين.',cost:{rows:[],reserve:0,vat:0}})]}
+function seedInits(){return[newInit({id:'i-seed-guide',title:'دليل صيانة المساجد بمحافظة البريمي',status:'قيد الإعداد',summary:'إعداد دليل عملي موحد لصيانة المساجد ومرافقها يُستخدم من المهندسين ومشرفي المساجد والوكلاء، يحدد البنود الدورية ومواصفات المواد المعتمدة وجداول الفحص.',problem:'تتكرر أعطال متشابهة في المساجد (تسرب السطح، تلف التمديدات، المكيفات، الصوت)، وتُعالج غالباً بعد حدوثها وبمواصفات متفاوتة، مما يرفع التكلفة ويؤخر الاستجابة.',goals:'توحيد مواصفات المواد وأعمال الصيانة في المحافظة\nالانتقال من الصيانة الطارئة إلى الصيانة الوقائية\nتسهيل إعداد التقارير والتكاليف التقديرية\nتمكين الوكلاء من الصيانة البسيطة بشكل صحيح',steps:'حصر الأعطال المتكررة من تقارير السنتين الأخيرتين – شهر\nإعداد مسودة الدليل (البنود، المواصفات، الجداول الدورية، قوائم الفحص) – شهران\nمراجعة المسودة مع رئيس القسم والمختصين بالمشاريع – أسبوعان\nتجربة الدليل على 10 مساجد في مناطق مختلفة – شهر\nاعتماد الدليل وتعميمه على المشرفين والوكلاء – أسبوعان',kpis:'انخفاض البلاغات الطارئة بنسبة 30% خلال سنة\nتوحيد مواصفات بنود الصيانة في جميع التكاليف التقديرية\nتعميم الدليل على جميع مشرفي المساجد',impact:'خفض تكاليف الصيانة وإطالة عمر المباني ورفع جاهزية المساجد.',cost:{rows:[{d:'طباعة الدليل (100 نسخة)',q:'',n:'100',p:'3'},{d:'ورشة تعريفية للمشرفين والوكلاء',q:'',n:'1',p:'150'}],reserve:0,vat:0}}),
+ newInit({id:'i-seed-check',title:'الفحص الدوري لسلامة المساجد قبل رمضان والأعياد',status:'فكرة',summary:'حملة فحص مجدولة لسلامة المساجد الأكثر ازدحاماً قبل شهر رمضان وصلاتي العيدين، تشمل الكهرباء والتكييف والصوت والسلامة والعناصر الإنشائية.',problem:'تزداد كثافة المصلين في رمضان والأعياد، وأي عطل في التكييف أو الصوت أو الكهرباء، أو خطر إنشائي كسقوط جدار (كما في مصلى العيدين 30/180)، يؤثر على سلامة المصلين وراحتهم.',goals:'ضمان جاهزية المساجد والمصليات قبل المواسم\nاكتشاف المخاطر الإنشائية والكهربائية مبكراً\nإعداد قائمة صيانة عاجلة بالأولوية قبل الموسم',steps:'تحديد المساجد والمصليات ذات الكثافة المرتفعة في كل منطقة – قبل الموسم بشهرين\nجدولة زيارات الفحص حسب المنطقة باستخدام قائمة الفحص الموحدة – 3 أسابيع\nإصدار تقرير مجمع بالمخاطر والأولويات والتكلفة – أسبوع\nتنفيذ الصيانة العاجلة ومتابعتها – قبل الموسم بأسبوع',kpis:'فحص 100% من المساجد المستهدفة قبل الموسم\nمعالجة جميع البنود «الخطرة» قبل الموسم\nعدم تسجيل أعطال حرجة خلال الموسم',impact:'رفع مستوى السلامة وتحسين صورة الخدمة المقدمة للمصلين.',cost:{rows:[],reserve:0,vat:0}})]}
 function vInits(app){app=fresh(app);const L=byType('initiative');app.innerHTML=`<h2 class="pg">المبادرات والتميز<span class="sp"></span><button class="btn" id="nI">+ مبادرة</button></h2><div class="card list" style="padding:0">${L.map(i=>`<div class="it" data-id="${i.id}"><div class="m"><div class="t">💡 ${esc(i.title||'مبادرة بدون عنوان')}</div><div class="mut">${esc((i.summary||'').slice(0,110))}</div></div><span class="pill ${i.status==='معتمدة'||i.status==='منفذة'?'g':i.status==='معروضة على رئيس القسم'?'b':''}">${i.status}</span></div>`).join('')||'<div class="it mut">لا توجد مبادرات.</div>'}</div>`;
  $('#nI').onclick=()=>{const i=newInit();save(i,true);go('init',i.id)};$$('.it[data-id]',app).forEach(el=>el.onclick=()=>go('init',el.dataset.id))}
 function vInit(app){app=fresh(app);const I=S.items.get(S.view.id);if(!I)return go('init');
@@ -738,6 +740,62 @@ function vMosque(app){app=fresh(app);const m=mosqueIndex().get(S.view.id);if(!m)
  $$('.it[data-id]',app).forEach(el=>el.onclick=()=>{const t=el.dataset.t;const id=el.dataset.id;if(t==='visit')editVisit(S.items.get(id),()=>render());else go(t==='report'?'reports':t==='project'?'projects':'corr',id)});
  $('#pv').onclick=()=>{const kv=[['رقم الحصر',m.no],...(d?dbRows(d).filter(([k])=>!/هاتف|المشرف|وكيل/.test(k)):[['الولاية',m.wilayat],['المنطقة',m.town]]),['آخر زيارة',fmtD(m.lastVisit)],['آخر حالة مسجلة',m.condition]].filter(x=>x[1]);showPreview([...headerBlock(),{t:'title',text:'ملف المسجد'},{t:'sub',text:m.name},{t:'kv',rows:kv},{t:'h',text:'سجل الأعمال والمراسلات:'},{t:'table',head:['التاريخ','النوع','التفاصيل'],widths:[16,16,68],rows:T.map(o=>[fmtD(itemDate(o)),TLAB[o.type].replace(/^\S+\s/,''),itemTitle(o)])},{t:'sign',lines:['إعداد:',SET().name,SET().title]}],safeName('ملف المسجد - '+m.name))}}
 
+/* ============ المزامنة بين الأجهزة (مستودع GitHub خاص) ============ */
+const SYNC={busy:false,again:false,timer:null,pendingRender:false};
+const TOKK='mohandis-sync-token';
+const tokGet=()=>{try{return localStorage.getItem(TOKK)||''}catch(e){return''}};
+const tokSet=v=>{try{v?localStorage.setItem(TOKK,v):localStorage.removeItem(TOKK)}catch(e){}};
+const syncOn=()=>!!(tokGet()&&(SET().syncRepo||'').includes('/'));
+function b64enc(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s)}
+function b64dec(b){const s=atob(String(b||'').replace(/\s/g,''));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+async function gh(path,opt={}){const repo=(SET().syncRepo||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'');let r;
+ try{r=await fetch(`https://api.github.com/repos/${repo}${path}`,{method:opt.method||'GET',body:opt.body?JSON.stringify(opt.body):undefined,headers:{Authorization:'Bearer '+tokGet(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'})}catch(e){throw new Error('لا يوجد اتصال بالإنترنت')}
+ if(!opt.method&&(r.status===404||r.status===409))return null;const j=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error(r.status===401?'المفتاح غير صالح أو منتهي الصلاحية':r.status===403?'المفتاح لا يملك صلاحية «Contents: Read and write» على هذا المستودع':r.status===404?'المستودع غير موجود أو المفتاح لا يصل إليه':(r.status===409||r.status===422)?'conflict':(j.message||'HTTP '+r.status));e.status=r.status;throw e}return j}
+function setSync(t,cls=''){const b=$('#syncBtn');if(!b)return;b.hidden=false;b.textContent=t;b.className='syncb '+cls}
+function syncLabel(){if(!syncOn()){setSync('☁️ المزامنة غير مفعلة','off');return}const at=SET().__syncAt||SYNC.at;setSync(at?'☁️ متزامن '+new Date(at).toTimeString().slice(0,5):'☁️ مزامنة','ok')}
+async function syncNow(silent=true){if(!syncOn())return false;if(SYNC.busy){SYNC.again=true;return false}SYNC.busy=true;setSync('⏳ جارٍ المزامنة…');let ok=false;
+ try{let changed=false;for(let a=0;a<3;a++){try{changed=await syncOnce();break}catch(e){if(e.message==='conflict'&&a<2)continue;throw e}}
+  SYNC.at=Date.now();syncLabel();ok=true;if(!silent)toast('تمت المزامنة ✔');
+  if(changed){const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&$('#app').contains(ae)){SYNC.pendingRender=true;toast('وصلت تحديثات من جهازك الآخر، تظهر عند الانتقال لصفحة أخرى',4000)}else render()}}
+ catch(e){setSync('⚠️ تعذرت المزامنة','err');if(!silent)toast('تعذرت المزامنة: '+e.message,6000);console.warn(e)}
+ finally{SYNC.busy=false;if(SYNC.again){SYNC.again=false;setTimeout(()=>syncNow(true),1500)}}return ok}
+const sigOf=(items,tomb)=>items.map(o=>o.id+':'+(o.updated||0)).sort().join('|')+'#'+Object.keys(tomb||{}).sort().join('|');
+async function syncOnce(){const tree=await gh('/git/trees/HEAD?recursive=1');const files=new Map();(tree&&tree.tree||[]).forEach(f=>f.type==='blob'&&files.set(f.path,f.sha));
+ let remote={items:[],tomb:{}};const isha=files.get('data/items.json');
+ if(isha){const bl=await gh('/git/blobs/'+isha);remote=JSON.parse(new TextDecoder().decode(b64dec(bl.content)))}
+ const tomb=Object.assign({},(S.items.get('tomb')||{}).ids||{});for(const[k,v]of Object.entries(remote.tomb||{}))tomb[k]=Math.max(tomb[k]||0,v);
+ let changed=false;
+ for(const it of remote.items||[]){if(!it||!it.id||it.id==='tomb')continue;if(tomb[it.id]&&(it.updated||0)<=tomb[it.id])continue;const cur=S.items.get(it.id);if(!cur||(it.updated||0)>(cur.updated||0)){S.items.set(it.id,it);await DB.put(it);changed=true}}
+ for(const[id,ts]of Object.entries(tomb)){const cur=S.items.get(id);if(cur&&(cur.updated||0)<=ts){S.items.delete(id);await DB.del(id);changed=true}}
+ const tm={id:'tomb',type:'meta',ids:tomb};S.items.set('tomb',tm);await DB.put(tm);if(changed)mDirty();
+ const need=new Set();for(const o of S.items.values())photoIdsOf(o).forEach(id=>need.add(id));const localP=new Set(await DB.photoKeys());
+ const up=[...need].filter(k=>localP.has(k)&&!files.has('photos/'+k+'.jpg'));let n=0;
+ for(const k of up){const d=await DB.getPhoto(k);if(!d)continue;setSync(`⏳ رفع الصور ${++n}/${up.length}`);await gh('/contents/photos/'+k+'.jpg',{method:'PUT',body:{message:'صورة '+k,content:d.split(',')[1]}})}
+ const down=[...need].filter(k=>!localP.has(k)&&files.has('photos/'+k+'.jpg'));n=0;
+ for(const k of down){setSync(`⏳ تنزيل الصور ${++n}/${down.length}`);const bl=await gh('/git/blobs/'+files.get('photos/'+k+'.jpg'));const d='data:image/jpeg;base64,'+String(bl.content).replace(/\s/g,'');await DB.putPhoto(k,d);S.photoCache.set(k,d);changed=true}
+ const items=[...S.items.values()].filter(o=>o.id!=='tomb');
+ if(!isha||sigOf(items,tomb)!==sigOf(remote.items||[],remote.tomb||{})){setSync('⏳ رفع البيانات…');const body=JSON.stringify({v:1,at:new Date().toISOString(),items,tomb});await gh('/contents/data/items.json',{method:'PUT',body:{message:'مزامنة '+new Date().toISOString().slice(0,16),content:b64enc(new TextEncoder().encode(body)),...(isha?{sha:isha}:{})}})}
+ return changed}
+function scheduleSync(){if(!syncOn())return;clearTimeout(SYNC.timer);SYNC.timer=setTimeout(()=>syncNow(true),15000)}
+document.addEventListener('visibilitychange',()=>{if(!syncOn())return;if(document.visibilityState==='hidden'){clearTimeout(SYNC.timer);syncNow(true)}else syncNow(true)});
+function syncCard(){const on=syncOn();return `<div class="card" id="syncCard"><b>☁️ المزامنة بين الهاتف والحاسوب</b>
+ <p class="mut">تُحفظ بياناتك وصورك في مستودع GitHub <b>خاص</b> بك، ويتزامن البرنامج معه تلقائياً عند الفتح وبعد كل تعديل. الإعداد مرة واحدة على كل جهاز.</p>
+ <details ${on?'':'open'}><summary style="cursor:pointer;font-weight:700">خطوات الإعداد</summary><ol style="padding-inline-start:20px;margin:6px 0">
+ <li>أنشئ مستودعاً <b>Private</b> باسم <code>mohandis-data</code> من <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>.</li>
+ <li>اصنع مفتاحاً من <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة المفاتيح</a>: Repository access ← Only select repositories ← <code>mohandis-data</code>، ثم Repository permissions ← <b>Contents: Read and write</b>، ثم Generate token.</li>
+ <li>الصق اسم المستودع والمفتاح هنا واضغط «تفعيل». كرر الخطوة 3 على الجهاز الآخر بنفس المفتاح.</li></ol></details>
+ <div class="grid" style="margin-top:8px"><label class="f"><span>المستودع (المالك/الاسم)</span><input id="syRepo" value="${esc(SET().syncRepo||'Ahmed1991-beep/mohandis-data')}" dir="ltr"></label><label class="f"><span>مفتاح الدخول (Token)</span><input id="syTok" type="password" dir="ltr" placeholder="${on?'محفوظ على هذا الجهاز ✔':'github_pat_…'}" autocomplete="off"></label></div>
+ <div class="row" style="margin-top:8px"><button class="btn" id="syOn">${on?'💾 حفظ وتحديث':'🔗 تفعيل المزامنة'}</button>${on?'<button class="btn sec" id="syNow">🔄 مزامنة الآن</button><button class="btn red" id="syOff">قطع الاتصال على هذا الجهاز</button>':''}</div>
+ <p class="mut" id="syMsg">${on?'الحالة: مفعلة على هذا الجهاز.':'الحالة: غير مفعلة.'} المفتاح يُحفظ على هذا الجهاز فقط ولا يدخل في النسخ الاحتياطية. إذا فقدت جهازك، احذف المفتاح من صفحة المفاتيح في GitHub.</p></div>`}
+function bindSyncCard(app){const on=$('#syOn',app);if(!on)return;
+ on.onclick=async()=>{const repo=$('#syRepo',app).value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'');const tok=$('#syTok',app).value.trim();const msg=$('#syMsg',app);if(!repo.includes('/'))return toast('اكتب المستودع بالشكل: المالك/الاسم');if(!tok&&!tokGet())return toast('الصق مفتاح الدخول');
+  const old=[SET().syncRepo,tokGet()];SET().syncRepo=repo;if(tok)tokSet(tok);msg.textContent='جارٍ الاختبار…';
+  try{const r=await gh('');if(!r)throw new Error('المستودع غير موجود أو المفتاح لا يصل إليه');if(!r.private)throw new Error('المستودع عام! اجعله Private من إعداداته قبل تفعيل المزامنة');save(SET(),true);msg.textContent='✔ الاتصال ناجح، جارٍ المزامنة الأولى…';await syncNow(false);render()}
+  catch(e){SET().syncRepo=old[0];if(tok)tokSet(old[1]);msg.innerHTML=`<span class="warn">✖ ${esc(e.message)}</span>`}};
+ const nw=$('#syNow',app);if(nw)nw.onclick=()=>syncNow(false);
+ const off=$('#syOff',app);if(off)off.onclick=async()=>{if(await ask('إيقاف المزامنة على هذا الجهاز؟ (تبقى بياناتك على الجهاز وفي المستودع)','إيقاف')){tokSet('');syncLabel();render()}}}
+
 /* ============ الإعدادات والنسخ الاحتياطي ============ */
 function vSettings(app){app=fresh(app);const s=SET();
  app.innerHTML=`<h2 class="pg">الإعدادات</h2>
@@ -745,8 +803,9 @@ function vSettings(app){app=fresh(app);const s=SET();
  <div class="card"><b>الترويسة أعلى التقارير</b><div class="grid" style="margin-top:8px"><label class="f"><span>إظهار الترويسة</span><select data-k="showHeader"><option value="true"${s.showHeader?' selected':''}>نعم</option><option value=""${s.showHeader?'':' selected'}>لا</option></select></label>${fld(s,'headerLines','نص الترويسة (إن لم تُرفع صورة)','textarea',{rows:3})}</div>
  <div class="row" style="margin-top:8px"><button class="btn sec" id="hImg">🖼️ رفع صورة الترويسة الرسمية</button>${s.headerImage?'<button class="btn red sm" id="hDel">إزالة الصورة</button>':''}</div>${s.headerImage?`<img src="${s.headerImage}" style="max-width:100%;margin-top:8px;border:1px solid var(--line)">`:'<p class="mut">صوّر أو اقصص الجزء العلوي من ورقة رسمية (الشعار والاسم) وارفعه هنا، ليظهر أعلى كل تقرير.</p>'}</div>
  <div class="card">${fld(s,'regions','المناطق (كل سطر منطقة)','textarea',{rows:5})}</div>
+ ${syncCard()}
  <div class="card"><b>النسخ الاحتياطي ونقل البيانات</b><p class="mut">البيانات محفوظة على هذا الجهاز وهذا المتصفح فقط. خذ نسخة احتياطية أسبوعياً، واستعملها لنقل بياناتك بين الهاتف والحاسوب.</p><div class="row"><button class="btn" id="bk">⬇️ تنزيل نسخة احتياطية</button><button class="btn sec" id="rs">⬆️ استرجاع من نسخة</button></div><p class="mut">آخر نسخة احتياطية: <b>${s.lastBackup?fmtD(s.lastBackup):'لم تؤخذ بعد'}</b></p><p class="mut" id="usage"></p></div>`;
- bind(app,s,(k,el)=>{if(k==='showHeader'){s.showHeader=!!el.value;save(s)}});
+ bind(app,s,(k,el)=>{if(k==='showHeader'){s.showHeader=!!el.value;save(s)}});bindSyncCard(app);
  $('#hImg').onclick=async()=>{const[f]=await pickFiles({multiple:false});if(!f)return;s.headerImage=await compress(f,1800,.9);save(s,true);render()};
  const hd=$('#hDel');if(hd)hd.onclick=()=>{s.headerImage='';save(s,true);render()};
  $('#bk').onclick=async()=>{toast('جارٍ تجهيز النسخة…');const data={app:'mohandis-mara',v:1,at:new Date().toISOString(),items:[...S.items.values()],photos:await DB.allPhotos()};await dl(new Blob([JSON.stringify(data)],{type:'application/json'}),`نسخة احتياطية - مساعد المهندس - ${todayISO()}.json`);s.lastBackup=todayISO();save(s,true)};
@@ -758,7 +817,7 @@ function vSettings(app){app=fresh(app);const s=SET();
  if(!S.items.get('settings')){save(Object.assign({},DEF_SET),true)}else{const s=S.items.get('settings');for(const k in DEF_SET)if(s[k]===undefined)s[k]=DEF_SET[k]}
  if(!byType('initiative').length&&!S.items.get('seeded')){seedInits().forEach(i=>save(i,true));save({id:'seeded',type:'meta'},true)}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- render()})();
+ render();syncLabel();$('#syncBtn').onclick=()=>syncOn()?syncNow(false):go('settings');if(syncOn())syncNow(true)})();
 </script>
 </body>
 </html>

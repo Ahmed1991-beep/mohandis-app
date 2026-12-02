@@ -6,3 +6,4 @@
 - أنواع العناصر في items: settings, report, visit, project, corr (مراسلة), initiative, monthly. سجل المساجد يُشتق تلقائياً من حقل mosque.
 - المراسلات تُستورد بلصق نص صفحة الوارد من نظام المراسلات (parseCorrText): مرسل، رقم من 9 خانات، موضوع، مقتطف، تاريخ. لا يوجد ربط مباشر بالنظام (نظام داخلي بلا واجهة برمجية).
 - قائمة مساجد المحافظة تُستورد من ملف Excel الوزارة داخل المتصفح (readXlsx) وتُخزن محلياً كعناصر type=mosquedb (id = 'mq:'+رقم الحصر). لا ترفع ملف القائمة إلى المستودع: فيه أسماء وهواتف وأرقام حسابات.
+- المزامنة: مستودع GitHub خاص (الافتراضي Ahmed1991-beep/mohandis-data) عبر GitHub REST من المتصفح. data/items.json (العناصر + tomb للمحذوفات، الأحدث updated يفوز) وphotos/<id>.jpg. المفتاح في localStorage فقط (mohandis-sync-token) ولا يُحفظ في items أو النسخ الاحتياطية.
