@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>مساعد المهندس – التقارير والزيارات والمشاريع</title>
+<style>
+:root{--c:#0f766e;--c2:#115e59;--bg:#f4f6f6;--card:#fff;--line:#dfe5e4;--mut:#64748b;--red:#b91c1c;--amb:#b45309;--grn:#15803d;--r:12px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:#1e293b;font-size:15px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:var(--c);color:#fff;display:flex;align-items:center;gap:12px;padding:8px 14px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;white-space:nowrap}
+#tabs{display:flex;gap:4px;flex-wrap:wrap}
+#tabs button{background:transparent;border:0;color:#d5f5f0;padding:7px 11px;border-radius:8px;cursor:pointer;white-space:nowrap}
+#tabs button.on{background:#fff;color:var(--c2);font-weight:700}
+main{max-width:1000px;margin:0 auto;padding:14px 12px 90px}
+h2.pg{font-size:20px;margin:6px 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2.pg .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+details.card{padding:0}
+details.card>summary{padding:12px 14px;font-weight:700;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+details.card>summary::before{content:"◂";color:var(--c);transition:.15s}
+details.card[open]>summary::before{transform:rotate(-90deg)}
+details.card>summary .hint{font-weight:400;color:var(--mut);font-size:13px;margin-inline-start:auto}
+details.card>.bd{padding:0 14px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+label.f>span{font-weight:600}
+input,select,textarea{border:1px solid #cbd5d4;border-radius:8px;padding:8px 10px;background:#fff;width:100%;min-height:40px}
+textarea{min-height:90px;resize:vertical;line-height:1.7}
+input:focus,select:focus,textarea:focus{outline:2px solid #99d6cf;border-color:var(--c)}
+.btn{background:var(--c);color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:600;min-height:40px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--c2)}
+.btn.sec{background:#e6f2f0;color:var(--c2)}
+.btn.sec:hover{background:#d3ebe7}
+.btn.ghost{background:transparent;color:var(--c2);border:1px solid #b7dcd6}
+.btn.red{background:#fde8e8;color:var(--red)}
+.btn.sm{padding:4px 10px;min-height:32px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mut{color:var(--mut);font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{background:#eef6f5;border:1px solid #cfe6e2;color:var(--c2);border-radius:20px;padding:3px 11px;font-size:13px;cursor:pointer}
+.chip:hover{background:#dcefeb}
+.pill{display:inline-block;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:600;background:#eef2f2;color:#334155}
+.pill.g{background:#dcfce7;color:var(--grn)}.pill.a{background:#fef3c7;color:var(--amb)}.pill.r{background:#fee2e2;color:var(--red)}.pill.b{background:#dbeafe;color:#1d4ed8}
+.list .it{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.list .it:last-child{border-bottom:0}
+.list .it:hover{background:#f8fbfb}
+.list .it .t{font-weight:700}
+.list .it .m{flex:1;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.stat b{display:block;font-size:26px;color:var(--c2)}
+.alert{display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-radius:9px;margin-bottom:6px;background:#fff7ed;border:1px solid #fed7aa;cursor:pointer}
+.alert.r{background:#fef2f2;border-color:#fecaca}
+.alert.i{background:#f0f9ff;border-color:#bae6fd}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{border:1px solid var(--line);padding:5px 6px;text-align:right;vertical-align:top}
+table.t th{background:#eef6f5;font-size:13px}
+table.t input,table.t select{min-height:34px;padding:5px 6px}
+.tw{overflow-x:auto}
+.ck-row{display:grid;grid-template-columns:140px 150px 1fr;gap:6px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line)}
+@media(max-width:600px){.ck-row{grid-template-columns:1fr 1fr}.ck-row input{grid-column:1/-1}}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.th{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fafafa;position:relative}
+.th img{width:100%;height:110px;object-fit:cover;display:block;background:#e5e7eb}
+.th .n{position:absolute;top:4px;right:4px;background:rgba(15,118,110,.9);color:#fff;border-radius:6px;font-size:12px;padding:0 6px}
+.th .x{position:absolute;top:4px;left:4px;background:rgba(185,28,28,.9);color:#fff;border:0;border-radius:6px;width:26px;height:24px;cursor:pointer}
+.th input{border:0;border-top:1px solid var(--line);border-radius:0;font-size:12px;min-height:32px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}
+.pair .slot{border:2px dashed #cbd5d4;border-radius:8px;min-height:120px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;cursor:pointer;position:relative;overflow:hidden;color:var(--mut);font-size:13px}
+.pair .slot img{width:100%;height:140px;object-fit:cover}
+.pair .cap{grid-column:1/-1}
+.bar{position:sticky;top:52px;z-index:10;background:var(--bg);padding:6px 0;margin-bottom:6px}
+.prog{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+.prog>i{display:block;height:100%;background:var(--c)}
+.warn{color:var(--red);font-weight:600;font-size:13px}
+.ok{color:var(--grn);font-weight:600;font-size:13px}
+.reg h3{margin:4px 0 6px;font-size:16px;color:var(--c2);display:flex;gap:8px;align-items:center}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:9px 16px;border-radius:10px;z-index:100;display:none;max-width:90vw}
+/* modal */
+.mod{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto}
+.mod .box{background:#fff;border-radius:14px;padding:16px;width:min(620px,100%);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.mod h3{margin:0 0 10px}
+canvas.sig{border:1px dashed #94a3b8;border-radius:10px;width:100%;height:200px;touch-action:none;background:#fff}
+/* preview */
+#preview{position:fixed;inset:0;background:#cfd6d6;z-index:70;overflow:auto;display:none}
+#preview .pv-bar{position:sticky;top:0;background:#1e293b;color:#fff;padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:2}
+#preview .pv-bar .sp{flex:1}
+.paper{background:#fff;width:210mm;max-width:100%;margin:16px auto;padding:16mm 18mm;box-shadow:0 2px 14px rgba(0,0,0,.2);font-family:Arial,"Segoe UI",Tahoma,sans-serif;font-size:13.5pt;line-height:1.65;color:#000}
+.d-head{border-bottom:2px solid #0f766e;margin-bottom:12px;padding-bottom:6px;font-weight:700;font-size:12pt;line-height:1.5}
+.d-head img{width:100%;display:block}
+.d-title{text-align:center;font-size:17pt;margin:6px 0 2px;text-decoration:underline}
+.d-sub{text-align:center;font-size:15pt;margin:0 0 10px}
+.d-h{font-size:14pt;margin:14px 0 6px;text-decoration:underline;font-weight:700;break-after:avoid}
+.d-p{margin:4px 0;text-align:justify;white-space:pre-wrap}
+.d-p.b{font-weight:700}
+.d-li{margin:2px 0;padding-inline-start:14px}
+.d-li.g{font-weight:700;padding-inline-start:0;margin-top:6px}
+.paper table{width:100%;border-collapse:collapse;margin:6px 0;font-size:12pt;break-inside:auto}
+.paper th,.paper td{border:1px solid #444;padding:4px 6px;text-align:right;vertical-align:top}
+.paper th{background:#d9ece9}
+.paper td.k{background:#eef6f5;font-weight:700;width:30%}
+.paper tr.tot td{font-weight:700;background:#f3f4f6}
+.d-ph{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.d-ph figure{margin:0;break-inside:avoid;text-align:center;font-size:11pt}
+.d-ph img{width:100%;max-height:75mm;object-fit:contain;border:1px solid #999}
+.d-ph.pairs figure img{max-height:65mm}
+.d-sign{margin-top:22px;font-weight:700;line-height:1.8;break-inside:avoid}
+.d-sigt td{text-align:center;height:28mm;vertical-align:bottom}
+.d-sigt img{max-height:22mm;max-width:60mm}
+.pb{break-before:page;page-break-before:always}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff}
+ header.top,main,#toast,.mod,#preview .pv-bar{display:none!important}
+ #preview{position:static;display:block!important;overflow:visible;background:#fff}
+ .paper{box-shadow:none;margin:0;width:auto;padding:14mm 16mm}
+}
+@media(max-width:640px){
+ header.top{padding:6px 8px}
+ #tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:4px 2px calc(4px + env(safe-area-inset-bottom));gap:0;flex-wrap:nowrap;overflow-x:auto}
+ #tabs button{color:#475569;font-size:12px;padding:6px 6px;display:flex;flex-direction:column;align-items:center}
+ #tabs button.on{background:#e6f2f0}
+ .bar{top:44px}
+ .paper{padding:8mm;font-size:12pt}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">🕌 مساعد المهندس</div><nav id="tabs"></nav></header>
+<main id="app"><div class="card">جارٍ التحميل…</div></main>
+<div id="preview"><div class="pv-bar"><b id="pvTitle">معاينة</b><span class="sp"></span><button class="btn sm" id="pvPrint">🖨️ طباعة / حفظ PDF</button><button class="btn sm sec" id="pvWord">⬇️ تنزيل Word</button><button class="btn sm ghost" style="color:#fff;border-color:#64748b" id="pvClose">✕ إغلاق</button></div><div id="pvBody"></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ============ أدوات عامة ============ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const monthISO=()=>todayISO().slice(0,7);
+const fmtD=iso=>{if(!iso)return'';const[y,m,d]=iso.split('-');return `${+d}/${+m}/${y}م`};
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const monthName=ym=>{const[y,m]=ym.split('-');return MONTHS[+m-1]+' '+y};
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const num=v=>{const n=parseFloat(String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',','.'));return isNaN(n)?0:n};
+const money=n=>{const r=Math.round(n*1000)/1000;return r.toLocaleString('en-US',Number.isInteger(r)?{maximumFractionDigits:0}:{minimumFractionDigits:3,maximumFractionDigits:3})};
+const payAmt=(p,x)=>num(x.amount)||num(p.value)*num(x.percent)/100;
+const daysBetween=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
+const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+let DLNS=null;(async()=>{try{if(window.claude&&window.claude.use)DLNS=await window.claude.use('downloads')}catch(e){}})();
+async function dl(blob,name){if(DLNS){try{await DLNS.save({filename:name,data:blob});toast('تم الحفظ ✔');return}catch(e){if(e&&e.code==='declined')return toast('أُلغي الحفظ');if(e&&e.code==='rate_limited')return toast('انتظر لحظة ثم أعد المحاولة');if(e&&e.code==='host_unavailable')return toast('هذا التطبيق لا يحفظ الملفات، افتح البرنامج من المتصفح',5000)}}dlA(blob,name)}
+function ask(msg,yes='نعم',no='إلغاء'){return new Promise(res=>{modal(`<h3 style="font-size:16px">${esc(msg)}</h3><div class="row" style="margin-top:12px"><button class="btn red" data-a="y">${esc(yes)}</button><button class="btn sec" data-a="n">${esc(no)}</button></div>`,(m,close)=>{$('[data-a=y]',m).onclick=()=>{close();res(true)};$('[data-a=n]',m).onclick=()=>{close();res(false)}})})}
+function dlA(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const safeName=s=>String(s||'ملف').replace(/[\\/:*?"<>|]+/g,'_').slice(0,90);
+
+/* ============ التخزين (IndexedDB) ============ */
+const DB={db:null,mem:{items:new Map(),photos:new Map()},ok:true,
+ async open(){try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open('mohandis-mara',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('photos')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){this.ok=false;console.warn(e)}},
+ tx(st,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(st,mode);const s=t.objectStore(st);const r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+ async all(){if(!this.ok)return[...this.mem.items.values()];return this.tx('items','readonly',s=>s.getAll())},
+ async put(o){if(!this.ok){this.mem.items.set(o.id,o);return}return this.tx('items','readwrite',s=>s.put(o))},
+ async del(id){if(!this.ok){this.mem.items.delete(id);return}return this.tx('items','readwrite',s=>s.delete(id))},
+ async getPhoto(id){if(!this.ok)return this.mem.photos.get(id);return this.tx('photos','readonly',s=>s.get(id))},
+ async putPhoto(id,d){if(!this.ok){this.mem.photos.set(id,d);return}return this.tx('photos','readwrite',s=>s.put(d,id))},
+ async delPhoto(id){if(!this.ok){this.mem.photos.delete(id);return}return this.tx('photos','readwrite',s=>s.delete(id))},
+ async allPhotos(){if(!this.ok)return[...this.mem.photos.entries()];const keys=await this.tx('photos','readonly',s=>s.getAllKeys());const out=[];for(const k of keys)out.push([k,await this.getPhoto(k)]);return out}
+};
+const S={items:new Map(),view:{tab:'home'},photoCache:new Map()};
+const byType=t=>[...S.items.values()].filter(x=>x.type===t);
+let saveTimers={};
+function save(o,now){o.updated=Date.now();S.items.set(o.id,o);clearTimeout(saveTimers[o.id]);const f=()=>DB.put(JSON.parse(JSON.stringify(o))).catch(e=>toast('تعذر الحفظ: '+e.message));if(now)return f();saveTimers[o.id]=setTimeout(f,400)}
+async function remove(o){await DB.del(o.id);S.items.delete(o.id);for(const pid of photoIdsOf(o)){await DB.delPhoto(pid);S.photoCache.delete(pid)}}
+async function photo(id){if(!id)return null;if(S.photoCache.has(id))return S.photoCache.get(id);const d=await DB.getPhoto(id);if(d)S.photoCache.set(id,d);return d}
+function photoIdsOf(o){const ids=[];(o.photoGroups||[]).forEach(g=>g.photos.forEach(p=>ids.push(p.id)));(o.pairs||[]).forEach(p=>{p.before&&ids.push(p.before);p.after&&ids.push(p.after)});(o.minutes||[]).forEach(m=>m.sig&&ids.push(m.sig));(o.delays||[]).forEach(d=>d.photo&&ids.push(d.photo));return ids}
+async function hydrate(root=document){for(const im of $$('img[data-pid]',root)){const d=await photo(im.dataset.pid);if(d)im.src=d}}
+
+/* ضغط الصور */
+function compress(file,max=1600,q=.74){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('صورة غير صالحة'))};im.src=u})}
+async function addFiles(files){const ids=[];for(const f of files){try{const d=await compress(f);const id='p'+uid();await DB.putPhoto(id,d);S.photoCache.set(id,d);ids.push(id)}catch(e){toast(e.message)}}return ids}
+function pickFiles({camera=false,multiple=true}={}){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';if(camera)i.capture='environment';i.multiple=multiple;i.onchange=()=>res([...i.files]);i.click()})}
+
+/* ============ الإعدادات ============ */
+const DEF_SET={id:'settings',type:'settings',name:'أحمد بن حمد بن مهنا الشبلي',title:'مهندس مدني',admin:'إدارة الأوقاف والشؤون الدينية بمحافظة البريمي',
+ headerLines:'سلطنة عمان\nوزارة الأوقاف والشؤون الدينية\nإدارة الأوقاف والشؤون الدينية بمحافظة البريمي',showHeader:true,headerImage:'',
+ recipient:'الفاضل/ رئيس قسم الأوقاف وإعمار المساجد ومدارس القرآن الكريم    المحترم',
+ regions:'البريمي\nحماسة\nمحضة\nالروضة\nالسنينة',reportDays:1};
+const SET=()=>S.items.get('settings');
+const regions=()=>lines(SET().regions);
+
+/* ============ ثوابت التقارير ============ */
+const RTYPES={
+ inspection:{label:'تقرير فني (معاينة)',sec:['contents','checklist','works','notes','opinion','cost','attach','photos']},
+ maintenance:{label:'تقرير صيانة (قبل/بعد)',sec:['contents','checklist','executed','works','notes','opinion','cost','attach','pairs','photos']},
+ progress:{label:'متابعة سير أعمال / نسبة بناء',sec:['contents','executed','ongoing','works','notes','progress','opinion','attach','photos']},
+ request:{label:'دراسة طلب (إضافة / توسعة / بناء)',sec:['contents','works','notes','opinion','cost','attach','photos']},
+ cost:{label:'تكلفة تقديرية',sec:['cost','notes','opinion']}
+};
+const SEC_LABEL={contents:'محتويات المسجد',checklist:'قائمة الفحص',executed:'الأعمال المنفذة',ongoing:'الأعمال الجاري تنفيذها',works:'الأعمال المطلوبة',notes:'الملاحظات الفنية',progress:'نسبة الإنجاز والدفعة',opinion:'الرأي الفني والتوصية',cost:'التكلفة التقديرية',attach:'المرفقات',pairs:'صور قبل وبعد',photos:'الصور'};
+const PURPOSES=['للكشف على حالة المبنى وتحديد احتياجات الصيانة','للوقوف على سير الأعمال ونسبة الإنجاز','لدراسة الطلب المقدم ومدى إمكانية تنفيذه','للتحقق من البلاغ الوارد بشأن المسجد','لمعاينة أعمال الصيانة المنفذة واستلامها','لتحديد الوضع الإنشائي ومدى صلاحية الاستخدام'];
+const CONTENT_CHIPS=['قاعة صلاة','ليوان','توسعة إضافية','منارة','قبة','لا توجد قبة','السقف من الخرسانة المسلحة','مواضئ للرجال','دورات مياه للرجال','مصلى للنساء','مواضئ للنساء','دورات مياه للنساء','غرفة للإمام','سكن للإمام','محلات تجارية','لا توجد محلات','مغسلة موتى','سور خارجي','مدرسة قرآن كريم'];
+const WORK_CHIPS=['أولاً: متطلبات إنشائية ومعمارية:','ثانياً: أنظمة الكهرباء والتكييف والصوت:','ثالثاً: السباكة ودورات المياه:','رابعاً: التشطيبات والأبواب والنوافذ:','خامساً: الفرش والتأثيث:','صبغ المسجد من الداخل والخارج مع معالجة التشققات','توريد وتركيب عازل مائي وحراري للسطح','تغيير السجاد بالكامل','صيانة وتنظيف المكيفات','تغيير المكيفات إلى وحدات سبليت','صيانة الأدوات الصحية في دورات المياه','تغيير الخزانات والتمديدات التالفة','صيانة نظام الصوت والسماعات','تغيير الإنارة التالفة','تغيير النوافذ إلى UPVC','عمل ممر لذوي الإعاقة','صيانة الأبواب الخشبية'];
+const RECS=['نوصي بتنفيذ أعمال الصيانة الواردة في هذا التقرير بشكل عاجل، وذلك لضمان جاهزية المسجد وتوفير بيئة مناسبة وآمنة لمرتاديه.','نوصي بالموافقة على الطلب المقدم، حيث إن الموقع والمساحة مناسبان لتنفيذ الأعمال المطلوبة حسب المخطط المقترح.','نوصي بصرف الدفعة المستحقة، حيث تم الانتهاء من الأعمال الخاصة بها حسب العقد المبرم وبمستوى جيد.','نوصي بإعادة بناء المسجد بالكامل لعدم جدوى أعمال الصيانة، نظراً لتهالك الهيكل الخرساني وعدم تحمله أي إضافات.','نوصي بعدم الموافقة على الطلب للأسباب الفنية الموضحة أعلاه.','نوصي بإيقاف استخدام الجزء المتضرر مؤقتاً لحين معالجته حفاظاً على سلامة المصلين.'];
+const PRIORITIES=['','عاجل','عالية','متوسطة','منخفضة'];
+const CHECK={'العناصر الإنشائية':['الأساسات','الأعمدة','الجسور','الأسقف','الجدران','الأرضيات','المنارة','القبة','السور الخارجي'],
+ 'الكهرباء والتكييف والصوت':['لوحة التوزيع','التمديدات والأسلاك','الإنارة','المكيفات','نظام الصوت والسماعات','المراوح'],
+ 'السباكة':['خزانات المياه','التمديدات والمواسير','المواضئ','دورات المياه','الصرف الصحي','السخانات'],
+ 'السلامة':['طفايات الحريق','مخارج الطوارئ','التأريض الكهربائي','ممر ذوي الإعاقة','تشققات خطرة / احتمال سقوط أجزاء'],
+ 'التشطيبات':['الأصباغ واللياسة','العزل المائي للسطح','الأبواب','النوافذ','السجاد والفرش','البلاط والسيراميك']};
+const CK_ST=['','سليم','ملاحظة بسيطة','يحتاج صيانة','خطر'];
+const CK_SEV={'سليم':'لا توجد','ملاحظة بسيطة':'منخفضة','يحتاج صيانة':'متوسطة','خطر':'مرتفعة'};
+const PHOTO_TITLES=['صور المسجد من الخارج','صور قاعة الصلاة من الداخل','صور الليوان','صور المواضئ ودورات المياه','صور مصلى النساء','صور السطح والعازل المائي','صور التشققات والعيوب','صور الأعمال المنفذة','صور المحلات','صور الموقع'];
+const mword=n=>/^\s*جامع/.test(n||'')?'الجامع':'المسجد';
+
+function newReport(extra={}){return Object.assign({id:'r'+uid(),type:'report',rtype:'inspection',status:'مسودة',mosque:'',mosqueNo:'',wilayat:'البريمي',town:'',area:'',age:'',density:'',visitDate:todayISO(),attendees:'',purpose:PURPOSES[0],introExtra:'',contents:'',condition:'',checklist:{},executed:'',ongoing:'',works:'',notes:'',progress:'',paymentStage:'',opinion:'',recommendation:'',recBy:'',recWithin:'',priority:'',cost:{rows:[],reserve:10,vat:5},attachments:'صور المسجد ومرفقاته.',photoGroups:[{title:'صور المسجد من الخارج',note:'',photos:[]}],pairs:[],corrNo:'',created:Date.now()},extra)}
+
+/* ============ قاعدة المساجد (من البيانات المحفوظة) ============ */
+function mosques(){const m=new Map();for(const o of S.items.values()){const n=(o.mosque||'').trim();if(!n)continue;const p=m.get(n)||{name:n};if(o.mosqueNo)p.no=o.mosqueNo;if(o.wilayat)p.wilayat=o.wilayat;if(o.region)p.region=o.region;if(o.town)p.town=o.town;m.set(n,p)}return m}
+function mosqueDatalist(){return `<datalist id="dlMosques">${[...mosques().values()].map(x=>`<option value="${esc(x.name)}">${esc(x.no||'')}</option>`).join('')}</datalist>`}
+function autofillMosque(o,name){const p=mosques().get(name);if(!p)return false;let ch=false;if(p.no&&!o.mosqueNo){o.mosqueNo=p.no;ch=true}if('wilayat' in o&&p.wilayat&&!o.wilayat){o.wilayat=p.wilayat;ch=true}if('region' in o&&p.region&&!o.region){o.region=p.region;ch=true}if('town' in o&&p.town&&!o.town){o.town=p.town;ch=true}return ch}
+
+/* ============ ربط الحقول ============ */
+function getP(o,p){return p.split('.').reduce((a,k)=>a==null?a:a[k],o)}
+function setP(o,p,v){const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{if(a[k]==null)a[k]={};a=a[k]});a[ks.at(-1)]=v}
+function fld(o,k,label,type='text',opts={}){const v=getP(o,k)??'';const ph=opts.ph?` placeholder="${esc(opts.ph)}"`:'';const list=opts.list?` list="${opts.list}"`:'';const cls=opts.full?' style="grid-column:1/-1"':'';
+ let inp;if(type==='select')inp=`<select data-k="${k}">${opts.options.map(x=>{const[val,lab]=Array.isArray(x)?x:[x,x||'—'];return `<option value="${esc(val)}"${String(val)===String(v)?' selected':''}>${esc(lab)}</option>`}).join('')}</select>`;
+ else if(type==='textarea')inp=`<textarea data-k="${k}"${ph} rows="${opts.rows||4}">${esc(v)}</textarea>`;
+ else inp=`<input data-k="${k}" type="${type}" value="${esc(v)}"${ph}${list}${type==='number'?' inputmode="decimal" step="any"':''}>`;
+ return `<label class="f"${cls}><span>${esc(label)}</span>${inp}${opts.help?`<small class="mut">${opts.help}</small>`:''}</label>`}
+function bind(root,o,onChange){root.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;setP(o,k,e.target.type==='checkbox'?e.target.checked:e.target.value);save(o);onChange&&onChange(k,e.target)});root.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.tagName==='SELECT'||e.target.type==='date'||e.target.type==='checkbox'){setP(o,k,e.target.type==='checkbox'?e.target.checked:e.target.value);save(o);onChange&&onChange(k,e.target,true)}})}
+function insertLine(ta,text){const v=ta.value.replace(/\s+$/,'');ta.value=(v?v+'\n':'')+text;ta.dispatchEvent(new Event('input',{bubbles:true}));ta.focus()}
+
+/* ============ النافذة المنبثقة ============ */
+function modal(html,onMount){const m=document.createElement('div');m.className='mod';m.innerHTML=`<div class="box">${html}</div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.remove()});const close=()=>m.remove();onMount&&onMount(m,close);return close}
+function formModal(title,fields,obj,onSave,{del}={}){const o=JSON.parse(JSON.stringify(obj));modal(`<h3>${esc(title)}</h3><div class="grid">${fields.map(f=>fld(o,f.k,f.label,f.type||'text',f)).join('')}</div><div class="row" style="margin-top:12px"><button class="btn" data-a="ok">حفظ</button><button class="btn sec" data-a="no">إلغاء</button>${del?'<span style="flex:1"></span><button class="btn red" data-a="del">حذف</button>':''}</div>${mosqueDatalist()}`,(m,close)=>{
+ m.addEventListener('input',e=>{const k=e.target.dataset.k;if(k)setP(o,k,e.target.value)});m.addEventListener('change',e=>{const k=e.target.dataset.k;if(k)setP(o,k,e.target.value);if(k==='mosque'&&autofillMosque(o,e.target.value)){fields.forEach(f=>{const el=m.querySelector(`[data-k="${f.k}"]`);if(el&&getP(o,f.k)!=null)el.value=getP(o,f.k)})}});
+ m.querySelector('[data-a=ok]').onclick=()=>{onSave(o);close()};m.querySelector('[data-a=no]').onclick=close;if(del)m.querySelector('[data-a=del]').onclick=async()=>{close();if(await ask('تأكيد الحذف؟','حذف'))del()}})}
+
+/* ============ التنقل ============ */
+const TABS=[['home','🏠','الرئيسية'],['reports','📝','التقارير'],['visits','🗓️','الزيارات'],['projects','🏗️','المشاريع'],['monthly','📊','الإنجاز الشهري'],['init','💡','المبادرات'],['settings','⚙️','الإعدادات']];
+function fresh(el){const host=el.id==='app'?el:$('#app');const d=document.createElement('div');host.replaceChildren(d);return d}
+function go(tab,id){S.view={tab,id};render();window.scrollTo(0,0)}
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,i,l])=>`<button class="${S.view.tab===k?'on':''}" data-t="${k}"><span>${i}</span> ${l}</button>`).join('');$$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
+function render(){renderTabs();const v=S.view;const app=$('#app');
+ const f={home:vHome,reports:v.id?vReport:vReports,visits:vVisits,projects:v.id?vProject:vProjects,monthly:vMonthly,init:v.id?vInit:vInits,settings:vSettings}[v.tab];
+ f(app);hydrate(app)}
+
+/* ============ الرئيسية ============ */
+function alerts(){const A=[];const t=todayISO();const lim=+SET().reportDays||1;
+ for(const v of byType('visit')){if(v.status==='منفذة'&&!v.reportId&&daysBetween(v.date,t)>lim)A.push({c:'r',t:`تقرير متأخر: زيارة «${v.mosque}» بتاريخ ${fmtD(v.date)} بلا تقرير (${daysBetween(v.date,t)} يوم)`,go:()=>go('visits')});
+  else if(v.status==='منفذة'&&!v.reportId)A.push({c:'',t:`اكتب تقرير زيارة «${v.mosque}» اليوم (نُفذت ${fmtD(v.date)})`,go:()=>go('visits')});
+  if(v.status==='مخططة'&&v.date===t)A.push({c:'i',t:`زيارة اليوم: ${v.mosque} – ${v.region||''}`,go:()=>go('visits')});
+  if(v.status==='مخططة'&&v.date<t)A.push({c:'',t:`زيارة فات موعدها ولم تُحدَّث: ${v.mosque} (${fmtD(v.date)})`,go:()=>go('visits')})}
+ for(const r of byType('report')){if(r.status!=='مسودة')continue;if(!(r.recommendation||'').trim()&&r.rtype!=='cost')A.push({c:'',t:`تقرير «${r.mosque||'بدون اسم'}» بدون توصية`,go:()=>go('reports',r.id)})}
+ for(const p of byType('project')){const pr=projProgress(p);if(p.endDate&&p.endDate<t&&pr<100&&p.status!=='منتهي')A.push({c:'r',t:`مشروع متأخر عن موعد الانتهاء: ${p.name} (الإنجاز ${pr}%)`,go:()=>go('projects',p.id)});
+  (p.payments||[]).filter(x=>x.status==='مستحقة').forEach(x=>A.push({c:'i',t:`دفعة مستحقة: ${x.stage} – ${p.name}`,go:()=>go('projects',p.id)}));
+  const last=(p.minutes||[]).map(m=>m.date).sort().at(-1);if(p.status!=='منتهي'&&(!last||daysBetween(last,t)>30))A.push({c:'',t:`لا توجد زيارة متابعة لمشروع «${p.name}» منذ أكثر من 30 يوماً`,go:()=>go('projects',p.id)})}
+ return A}
+function vHome(app){app=fresh(app);const m=monthISO();const vis=byType('visit').filter(v=>(v.date||'').startsWith(m));const reps=byType('report').filter(r=>(r.visitDate||'').startsWith(m));const A=alerts();
+ app.innerHTML=`<h2 class="pg">أهلاً ${esc(SET().name.split(' ')[0])} 👋<span class="sp"></span><span class="mut">${monthName(m)}</span></h2>
+ <div class="row" style="margin-bottom:12px"><button class="btn" id="nR">📝 تقرير جديد</button><button class="btn sec" id="nV">🗓️ زيارة جديدة</button><button class="btn sec" id="nP">🏗️ مشروع جديد</button></div>
+ <div class="stats"><div class="stat"><b>${vis.filter(v=>v.status==='منفذة').length}/${vis.length}</b>زيارات الشهر (منفذة/الكل)</div><div class="stat"><b>${reps.length}</b>تقارير الشهر</div><div class="stat"><b>${byType('project').filter(p=>p.status!=='منتهي').length}</b>مشاريع قائمة</div><div class="stat"><b>${byType('initiative').length}</b>مبادرات</div></div>
+ <div class="card"><b>تنبيهات ومتابعة (${A.length})</b><div style="margin-top:8px">${A.length?A.map((a,i)=>`<div class="alert ${a.c}" data-i="${i}">${a.c==='r'?'⛔':a.c==='i'?'ℹ️':'⚠️'} ${esc(a.t)}</div>`).join(''):'<div class="ok">لا توجد تنبيهات. كل شيء تحت السيطرة ✔</div>'}</div></div>
+ ${DB.ok?'':'<div class="card warn">التخزين غير متاح في هذا المتصفح، البيانات لن تُحفظ بعد الإغلاق. افتح البرنامج من الملف المحفوظ.</div>'}
+ <div class="card mut">💾 بياناتك محفوظة على هذا الجهاز فقط. خذ نسخة احتياطية أسبوعياً من «الإعدادات» لتنقلها بين الهاتف والحاسوب أو تحفظها.</div>`;
+ $$('.alert',app).forEach(el=>el.onclick=()=>A[+el.dataset.i].go());
+ $('#nR').onclick=()=>{const r=newReport();save(r,true);go('reports',r.id)};$('#nV').onclick=()=>editVisit({});$('#nP').onclick=()=>{const p=newProject();save(p,true);go('projects',p.id)}}
+
+/* ============ قائمة التقارير ============ */
+function vReports(app){app=fresh(app);const q=S.view.q||'',ft=S.view.ft||'';let L=byType('report').sort((a,b)=>(b.visitDate||'').localeCompare(a.visitDate||'')||b.updated-a.updated);
+ if(q)L=L.filter(r=>(r.mosque+' '+r.mosqueNo+' '+r.town).includes(q));if(ft)L=L.filter(r=>r.rtype===ft);
+ app.innerHTML=`<h2 class="pg">التقارير<span class="sp"></span><button class="btn" id="nR">+ تقرير جديد</button></h2>
+ <div class="row" style="margin-bottom:10px"><input id="q" placeholder="ابحث باسم المسجد أو رقمه" value="${esc(q)}" style="flex:2;min-width:180px"><select id="ft" style="flex:1;min-width:150px"><option value="">كل الأنواع</option>${Object.entries(RTYPES).map(([k,v])=>`<option value="${k}"${k===ft?' selected':''}>${v.label}</option>`).join('')}</select></div>
+ <div class="card list" style="padding:0">${L.length?L.map(r=>`<div class="it" data-id="${r.id}"><div class="m"><div class="t">${esc(r.mosque||'تقرير بدون اسم')} ${r.mosqueNo?`<span class="mut">(${esc(r.mosqueNo)})</span>`:''}</div><div class="mut">${RTYPES[r.rtype].label} · ${fmtD(r.visitDate)} ${r.wilayat?'· '+esc(r.wilayat):''}</div></div>${r.priority?`<span class="pill ${r.priority==='عاجل'||r.priority==='عالية'?'r':r.priority==='متوسطة'?'a':''}">${r.priority}</span>`:''}<span class="pill ${r.status==='مرسل'?'g':r.status==='مكتمل'?'b':''}">${r.status}</span></div>`).join(''):'<div class="it mut">لا توجد تقارير بعد. اضغط «تقرير جديد».</div>'}</div>`;
+ $('#nR').onclick=()=>{const r=newReport();save(r,true);go('reports',r.id)};
+ $('#q').oninput=e=>{S.view.q=e.target.value;clearTimeout(vReports.t);vReports.t=setTimeout(()=>{render();const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)};
+ $('#ft').onchange=e=>{S.view.ft=e.target.value;render()};
+ $$('.it[data-id]',app).forEach(el=>el.onclick=()=>go('reports',el.dataset.id))}
+
+/* ============ محرر التقرير ============ */
+function vReport(app){app=fresh(app);const r=S.items.get(S.view.id);if(!r)return go('reports');const T=RTYPES[r.rtype];const has=s=>T.sec.includes(s);
+ const sec=(k,body,open=true,hint='')=>has(k)?`<details class="card" ${open?'open':''}><summary>${SEC_LABEL[k]}${hint?`<span class="hint">${hint}</span>`:''}</summary><div class="bd">${body}</div></details>`:'';
+ const ckCount=Object.values(r.checklist||{}).filter(x=>x&&x.s).length;
+ const recOk=(r.recommendation||'').trim().length>=15;
+ app.innerHTML=`${mosqueDatalist()}<datalist id="dlW"><option>البريمي</option><option>محضة</option><option>السنينة</option></datalist><datalist id="dlPT">${PHOTO_TITLES.map(x=>`<option>${x}</option>`).join('')}</datalist>
+ <div class="bar row"><button class="btn ghost sm" id="back">→ التقارير</button><span style="flex:1"></span><button class="btn sm" id="pv">👁️ معاينة / PDF</button><button class="btn sm sec" id="wd">⬇️ Word</button><button class="btn sm sec" id="dup" title="نسخ التقرير">⧉ نسخة</button><button class="btn sm red" id="del">🗑</button></div>
+ <div class="card"><div class="grid">${fld(r,'rtype','نوع التقرير','select',{options:Object.entries(RTYPES).map(([k,v])=>[k,v.label])})}${fld(r,'status','حالة التقرير','select',{options:['مسودة','مكتمل','مرسل']})}${fld(r,'priority','الأولوية','select',{options:PRIORITIES})}${fld(r,'corrNo','رقم المراسلة المرتبطة (اختياري)')}</div></div>
+ <details class="card" open><summary>بيانات المسجد والزيارة</summary><div class="bd"><div class="grid">
+  ${fld(r,'mosque','اسم المسجد / الجامع','text',{list:'dlMosques',ph:'مثال: جامع الفياض'})}${fld(r,'mosqueNo','رقم المسجد / رقم الحصر','text',{ph:'300076 أو 30/76'})}
+  ${fld(r,'wilayat','الولاية','text',{list:'dlW'})}${fld(r,'town','البلدة / المنطقة')}
+  ${fld(r,'area','مساحة الأرض / المسجد','text',{ph:'1319 م²'})}${fld(r,'age','عمر المسجد','text',{ph:'حوالي 45 سنة'})}${fld(r,'density','الكثافة السكانية','select',{options:['','منخفضة','متوسطة','مرتفعة']})}
+  ${fld(r,'visitDate','تاريخ الزيارة','date')}${fld(r,'attendees','بحضور (اختياري)','text',{ph:'مشرف المباني حاتم السناني'})}
+  ${fld(r,'purpose','الغرض من الزيارة','text',{list:'dlPur',full:true})}
+  ${fld(r,'introExtra','نص إضافي للمقدمة (اختياري)','textarea',{full:true,rows:2})}
+ </div><datalist id="dlPur">${PURPOSES.map(x=>`<option>${x}</option>`).join('')}</datalist><p class="mut" id="introPv" style="margin:8px 0 0"></p></div></details>
+ ${sec('contents',`<div class="chips">${CONTENT_CHIPS.map(c=>`<span class="chip" data-cc="${esc(c)}">${esc(c)}</span>`).join('')}</div>
+  <div class="row" style="background:#f6faf9;border-radius:9px;padding:8px;margin-bottom:8px"><b class="mut">حاسبة المساحة:</b><input id="aLab" placeholder="البند" style="flex:2;min-width:120px"><input id="aCnt" placeholder="العدد" inputmode="numeric" style="width:70px"><input id="aL" placeholder="الطول" inputmode="decimal" style="width:80px"><span>×</span><input id="aW" placeholder="العرض" inputmode="decimal" style="width:80px"><button class="btn sm" id="aAdd">إضافة</button></div>
+  ${fld(r,'contents','محتويات المسجد (كل سطر بند)','textarea',{rows:7})}
+  <div class="grid" style="margin-top:8px">${fld(r,'condition','الحالة العامة للمسجد','select',{options:['','جيدة','متوسطة','سيئة','جيدة جداً','متهالكة']})}</div>`)}
+ ${sec('checklist',Object.entries(CHECK).map(([cat,items])=>`<details ${ckCount?'':''}><summary style="cursor:pointer;font-weight:700;margin:6px 0">${cat} <span class="mut">(${items.filter(i=>(r.checklist[cat+'|'+i]||{}).s).length}/${items.length})</span></summary>${items.map(i=>{const key=cat+'|'+i,v=r.checklist[key]||{};return `<div class="ck-row"><span>${esc(i)}</span><select data-ck="${esc(key)}" data-f="s">${CK_ST.map(s=>`<option${s===(v.s||'')?' selected':''} value="${s}">${s||'— لم يُفحص'}</option>`).join('')}</select><input data-ck="${esc(key)}" data-f="n" value="${esc(v.n||'')}" placeholder="الوصف / الملاحظة"></div>`}).join('')}</details>`).join('')+`<div class="row" style="margin-top:10px"><button class="btn sm sec" id="ck2w">⬇ نقل البنود التي تحتاج صيانة/خطر إلى «الأعمال المطلوبة»</button></div><p class="mut">في التقرير تظهر البنود المفحوصة فقط في جدول «تقييم الحالة» مع درجة الخطورة.</p>`,false,ckCount?ckCount+' بند مفحوص':'')}
+ ${sec('executed',fld(r,'executed','الأعمال المنفذة (كل سطر بند، والسطر المنتهي بـ : عنوان)','textarea',{rows:5}))}
+ ${sec('ongoing',fld(r,'ongoing','الأعمال الجاري تنفيذها','textarea',{rows:3}))}
+ ${sec('works',`<div class="chips">${WORK_CHIPS.map(c=>`<span class="chip" data-wc="${esc(c)}">${esc(c)}</span>`).join('')}</div>${fld(r,'works','الأعمال المطلوبة (كل سطر بند؛ السطر المنتهي بـ : يصبح عنوان مجموعة)','textarea',{rows:8})}`)}
+ ${sec('notes',fld(r,'notes','الملاحظات الفنية','textarea',{rows:4}))}
+ ${sec('progress',`<div class="grid">${fld(r,'progress','نسبة الإنجاز / البناء %','number',{ph:'20'})}${fld(r,'paymentStage','الدفعة المرتبطة','text',{ph:'الدفعة الأولى من مساهمة الوزارة'})}</div>`)}
+ ${sec('opinion',`${fld(r,'opinion','الرأي الفني والتقييم','textarea',{rows:4})}<div style="margin-top:10px"><b>التوصية (إلزامية، واضحة وقابلة للتنفيذ)</b> <span class="${recOk?'ok':'warn'}" id="recSt">${recOk?'✔ جيدة':'✖ اكتب توصية واضحة'}</span></div><div class="chips">${RECS.map((c,i)=>`<span class="chip" data-rc="${i}">${esc(c.slice(0,38))}…</span>`).join('')}</div>${fld(r,'recommendation','نص التوصية','textarea',{rows:3})}<div class="grid" style="margin-top:8px">${fld(r,'recBy','الجهة المنفذة (اختياري)','text',{ph:'المقاول / وكيل المسجد / الإدارة'})}${fld(r,'recWithin','المدة المقترحة (اختياري)','text',{ph:'شهر واحد'})}</div>`)}
+ ${sec('cost',costEditor(r.cost,'cost'),r.rtype==='cost',r.cost.rows.length?'الإجمالي: '+money(costTotals(r.cost).grand)+' ر.ع':'')}
+ ${sec('attach',fld(r,'attachments','المرفقات (كل سطر مرفق)','textarea',{rows:3}),false)}
+ ${sec('pairs',pairsEditor(r))}
+ ${sec('photos',photosEditor(r),true,photoCount(r)+' صورة')}`;
+ const intro=()=>{$('#introPv').textContent='المقدمة: '+introText(r)};intro();
+ bind(app,r,(k,el,changed)=>{intro();
+  if(k==='rtype'&&changed){render();return}
+  if(k==='mosque'&&changed&&autofillMosque(r,el.value)){save(r);render();return}
+  if(k==='recommendation'){const ok=(r.recommendation||'').trim().length>=15;const s=$('#recSt');s.className=ok?'ok':'warn';s.textContent=ok?'✔ جيدة':'✖ اكتب توصية واضحة'}
+  if(k.startsWith('cost.'))refreshCost(app,r.cost,'cost')});
+ $('#back').onclick=()=>go('reports');
+ $('#pv').onclick=()=>previewReport(r);$('#wd').onclick=async()=>{await exportWord(await reportBlocks(r),reportFileName(r))};
+ $('#dup').onclick=()=>{const c=JSON.parse(JSON.stringify(r));c.id='r'+uid();c.status='مسودة';c.visitDate=todayISO();c.photoGroups=c.photoGroups.map(g=>({...g,photos:[]}));c.pairs=[];c.created=Date.now();save(c,true);toast('أُنشئت نسخة بدون الصور');go('reports',c.id)};
+ $('#del').onclick=async()=>{if(await ask('حذف التقرير وصوره نهائياً من هذا الجهاز؟','حذف')){await remove(r);for(const v of byType('visit'))if(v.reportId===r.id){v.reportId='';save(v)}go('reports')}};
+ // محتويات
+ $$('[data-cc]',app).forEach(c=>c.onclick=()=>{$('#aLab').value=c.dataset.cc;$('#aLab').focus()});
+ const aAdd=$('#aAdd');if(aAdd)aAdd.onclick=()=>{const lab=$('#aLab').value.trim(),n=$('#aCnt').value.trim(),L=num($('#aL').value),W=num($('#aW').value);if(!lab)return toast('اكتب البند أو اختر من الأزرار');let t=(n?`عدد (${n}) `:'')+lab;if(L&&W)t+=` بمساحة ${$('#aL').value.trim()} × ${$('#aW').value.trim()} = ${+(L*W).toFixed(2)} م²`;insertLine($('[data-k=contents]',app),t+'.');['#aLab','#aCnt','#aL','#aW'].forEach(s=>$(s).value='')};
+ $$('[data-wc]',app).forEach(c=>c.onclick=()=>insertLine($('[data-k=works]',app),c.dataset.wc));
+ $$('[data-rc]',app).forEach(c=>c.onclick=()=>{const ta=$('[data-k=recommendation]',app);ta.value=RECS[+c.dataset.rc];ta.dispatchEvent(new Event('input',{bubbles:true}))});
+ // قائمة الفحص
+ app.addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;r.checklist[k]=r.checklist[k]||{};r.checklist[k][e.target.dataset.f]=e.target.value;save(r)});
+ app.addEventListener('input',e=>{const k=e.target.dataset.ck;if(!k||e.target.tagName!=='INPUT')return;r.checklist[k]=r.checklist[k]||{};r.checklist[k].n=e.target.value;save(r)});
+ const ck2w=$('#ck2w');if(ck2w)ck2w.onclick=()=>{const add=Object.entries(r.checklist).filter(([k,v])=>v.s==='يحتاج صيانة'||v.s==='خطر').map(([k,v])=>`صيانة ${k.split('|')[1]}${v.n?' ('+v.n+')':''}${v.s==='خطر'?' – عاجل':''}`);if(!add.length)return toast('لا توجد بنود بحالة «يحتاج صيانة» أو «خطر»');const ta=$('[data-k=works]',app);if(!ta)return toast('هذا النوع من التقارير لا يحتوي قسم الأعمال المطلوبة');add.forEach(a=>insertLine(ta,a));toast('أُضيف '+add.length+' بند')};
+ bindCost(app,r.cost,'cost',()=>save(r));bindPhotos(app,r,render);bindPairs(app,r,render)}
+function introText(r){const w=mword(r.mosque);return `تمت زيارة ${r.mosque||w} بتاريخ ${fmtD(r.visitDate)} بواسطة مهندس ${SET().admin.replace(/بمحافظة\s+/,'ب')}${r.attendees?' بحضور '+r.attendees:''}${r.purpose?'، وذلك '+r.purpose:''}، وتبين لنا الآتي:`}
+const photoCount=r=>(r.photoGroups||[]).reduce((a,g)=>a+g.photos.length,0)+(r.pairs||[]).reduce((a,p)=>a+(p.before?1:0)+(p.after?1:0),0);
+const reportFileName=r=>safeName((r.rtype==='cost'?'التكلفة التقديرية - ':'تقرير فني - ')+(r.mosque||'مسجد')+(r.mosqueNo?' '+r.mosqueNo:'')+' - '+(r.visitDate||''));
+
+/* ---- جدول التكلفة ---- */
+function costTotals(c){const sub=(c.rows||[]).reduce((a,x)=>a+num(x.n||1)*num(x.p),0);const res=sub*num(c.reserve)/100;const vat=(sub+res)*num(c.vat)/100;return{sub,res,vat,grand:sub+res+vat}}
+function costEditor(c,path){const T=costTotals(c);return `<div class="tw"><table class="t" data-cost="${path}"><thead><tr><th style="width:32px">م</th><th>البند والمواصفات</th><th style="width:120px">النوعية</th><th style="width:70px">العدد</th><th style="width:95px">سعر الوحدة</th><th style="width:95px">الإجمالي</th><th style="width:34px"></th></tr></thead><tbody>${(c.rows||[]).map((x,i)=>`<tr><td>${i+1}</td><td><input data-k="${path}.rows.${i}.d" value="${esc(x.d)}"></td><td><input data-k="${path}.rows.${i}.q" value="${esc(x.q)}"></td><td><input data-k="${path}.rows.${i}.n" value="${esc(x.n)}" inputmode="decimal"></td><td><input data-k="${path}.rows.${i}.p" value="${esc(x.p)}" inputmode="decimal"></td><td class="ct" data-i="${i}">${money(num(x.n||1)*num(x.p))}</td><td><button class="btn sm red" data-crm="${i}">✕</button></td></tr>`).join('')}</tbody></table></div>
+ <div class="row" style="margin-top:8px"><button class="btn sm sec" data-cadd="${path}">+ بند</button><span class="mut">احتياطي %</span><input data-k="${path}.reserve" value="${esc(c.reserve)}" style="width:70px" inputmode="decimal"><span class="mut">ضريبة %</span><input data-k="${path}.vat" value="${esc(c.vat)}" style="width:70px" inputmode="decimal"></div>
+ <p class="ctot" data-cp="${path}" style="margin:8px 0 0"><b>المجموع: ${money(T.sub)} · الاحتياطي: ${money(T.res)} · الضريبة: ${money(T.vat)} · الإجمالي: ${money(T.grand)} ر.ع</b></p>`}
+function refreshCost(app,c,path){const tb=$(`table[data-cost="${path}"]`,app);if(!tb)return;$$('.ct',tb).forEach(td=>{const x=c.rows[+td.dataset.i];td.textContent=money(num(x.n||1)*num(x.p))});const T=costTotals(c);$(`.ctot[data-cp="${path}"]`,app).innerHTML=`<b>المجموع: ${money(T.sub)} · الاحتياطي: ${money(T.res)} · الضريبة: ${money(T.vat)} · الإجمالي: ${money(T.grand)} ر.ع</b>`}
+function bindCost(app,c,path,onSave){const add=$(`[data-cadd="${path}"]`,app);if(!add)return;add.onclick=()=>{c.rows.push({d:'',q:'نوعية جيدة',n:'1',p:''});onSave();const box=add.closest('.bd');box.innerHTML=costEditor(c,path);bindCost(app,c,path,onSave);$$(`table[data-cost="${path}"] tr:last-child input`,app)[0]?.focus()};
+ $$(`table[data-cost="${path}"] [data-crm]`,app).forEach(b=>b.onclick=()=>{c.rows.splice(+b.dataset.crm,1);onSave();const box=b.closest('.bd');box.innerHTML=costEditor(c,path);bindCost(app,c,path,onSave)})}
+function costBlock(c){const T=costTotals(c);const rows=c.rows.filter(x=>x.d).map((x,i)=>[String(i+1),x.d,x.q||'',x.n||'1',x.p?money(num(x.p)):'',money(num(x.n||1)*num(x.p))]);
+ const tot=[['','المجموع','','','',money(T.sub)]];if(num(c.reserve))tot.push(['',`الاحتياطي (${c.reserve}%)`,'','','',money(T.res)]);if(num(c.vat))tot.push(['',`الضريبة (${c.vat}%)`,'','','',money(T.vat)]);tot.push(['','التكلفة الإجمالية (ريال عماني)','','','',money(T.grand)]);
+ return {t:'table',head:['م','البند والمواصفات','النوعية','العدد','سعر الوحدة','الإجمالي (ر.ع)'],widths:[6,40,17,9,13,15],rows:rows.concat(tot),totals:tot.length}}
+
+/* ---- الصور ---- */
+function photosEditor(r){let n=0;return (r.photoGroups||[]).map((g,gi)=>`<div class="card" style="background:#fbfdfd"><div class="row"><b>${gi+1}/</b><input data-k="photoGroups.${gi}.title" value="${esc(g.title)}" list="dlPT" style="flex:1;min-width:160px" placeholder="عنوان المجموعة"><button class="btn sm red" data-gdel="${gi}">حذف المجموعة</button></div>
+ <div class="thumbs">${g.photos.map((p,pi)=>{n++;return `<div class="th"><img data-pid="${p.id}" alt=""><span class="n">${n}</span><button class="x" data-pdel="${gi}.${pi}">✕</button><input data-k="photoGroups.${gi}.photos.${pi}.caption" value="${esc(p.caption||'')}" placeholder="وصف الصورة"></div>`}).join('')}</div>
+ <div class="row"><button class="btn sm" data-cam="${gi}">📷 تصوير</button><button class="btn sm sec" data-gal="${gi}">🖼️ من المعرض</button></div>
+ ${fld(r,`photoGroups.${gi}.note`,'تعليق تحت الصور (اختياري)','textarea',{rows:2})}</div>`).join('')+`<button class="btn sec" id="gAdd">+ مجموعة صور جديدة</button>`}
+function bindPhotos(app,r,rerender){const ga=$('#gAdd',app);if(!ga)return;ga.onclick=()=>{const used=r.photoGroups.map(g=>g.title);r.photoGroups.push({title:PHOTO_TITLES.find(t=>!used.includes(t))||'صور',note:'',photos:[]});save(r);rerender()};
+ const add=async(gi,camera)=>{const files=await pickFiles({camera,multiple:!camera});if(!files.length)return;toast('جارٍ معالجة الصور…',8000);const ids=await addFiles(files);r.photoGroups[gi].photos.push(...ids.map(id=>({id,caption:''})));save(r,true);toast('أُضيفت '+ids.length+' صورة');rerender()};
+ $$('[data-cam]',app).forEach(b=>b.onclick=()=>add(+b.dataset.cam,true));$$('[data-gal]',app).forEach(b=>b.onclick=()=>add(+b.dataset.gal,false));
+ $$('[data-pdel]',app).forEach(b=>b.onclick=async()=>{const[gi,pi]=b.dataset.pdel.split('.').map(Number);const p=r.photoGroups[gi].photos.splice(pi,1)[0];await DB.delPhoto(p.id);save(r);rerender()});
+ $$('[data-gdel]',app).forEach(b=>b.onclick=async()=>{const g=r.photoGroups[+b.dataset.gdel];if(g.photos.length&&!(await ask('حذف المجموعة وصورها؟','حذف')))return;for(const p of g.photos)await DB.delPhoto(p.id);r.photoGroups.splice(+b.dataset.gdel,1);save(r);rerender()})}
+function pairsEditor(r){return (r.pairs||[]).map((p,i)=>`<div class="pair">${['before','after'].map(sd=>`<div><div class="slot">${p[sd]?`<img data-pid="${p[sd]}">`:(sd==='before'?'صورة قبل':'صورة بعد')}</div><div class="row" style="margin-top:4px;justify-content:center"><button class="btn sm" data-pc="${i}.${sd}.1">📷</button><button class="btn sm sec" data-pc="${i}.${sd}.0">🖼️</button></div></div>`).join('')}<div class="cap row"><input data-k="pairs.${i}.caption" value="${esc(p.caption||'')}" placeholder="الموقع / البند (مثال: سطح قاعة الصلاة – العازل المائي)" style="flex:1"><button class="btn sm red" data-prm="${i}">✕</button></div></div>`).join('')+`<button class="btn sec" id="pAdd">+ زوج صور (قبل/بعد)</button><p class="mut">📷 للتصوير مباشرة، 🖼️ للاختيار من المعرض. تظهر الصورتان في التقرير جنباً إلى جنب.</p>`}
+function bindPairs(app,r,rerender){const pa=$('#pAdd',app);if(!pa)return;pa.onclick=()=>{r.pairs.push({caption:'',before:'',after:''});save(r);rerender()};
+ $$('[data-pc]',app).forEach(s=>s.onclick=async()=>{const[i,side,cm]=s.dataset.pc.split('.');const camera=cm==='1';const f=await pickFiles({camera,multiple:false});if(!f.length)return;const[id]=await addFiles(f);if(!id)return;if(r.pairs[i][side])await DB.delPhoto(r.pairs[i][side]);r.pairs[i][side]=id;save(r,true);rerender()});
+ $$('[data-prm]',app).forEach(b=>b.onclick=async()=>{const p=r.pairs.splice(+b.dataset.prm,1)[0];for(const id of[p.before,p.after])if(id)await DB.delPhoto(id);save(r);rerender()})}
+
+/* ---- بناء محتوى التقرير ---- */
+function listItems(text,numbered=true){let n=0;return lines(text).map(l=>/[:：]\s*$/.test(l)||/^(أولا|ثانيا|ثالثا|رابعا|خامسا|سادسا)/.test(l)?{g:true,text:l}:{text:numbered?`${++n}. ${l.replace(/^\s*(?:[-•*]|\d{1,2}\s*[\.\/\)\-])\s*/,'')}`:'• '+l.replace(/^\s*[-•*]\s*/,'')})}
+function headerBlock(){const s=SET();if(!s.showHeader)return[];return[{t:'header',img:s.headerImage||'',lines:lines(s.headerLines)}]}
+async function reportBlocks(r){const T=RTYPES[r.rtype],has=s=>T.sec.includes(s),w=mword(r.mosque),W=w==='الجامع'?'الجامع':'المسجد';const B=[...headerBlock()];let h=0;const H=t=>B.push({t:'h',text:`${++h}/ ${t}`});
+ if(r.rtype==='cost'){B.push({t:'title',text:`التكلفة التقديرية ${r.mosque?'لصيانة '+r.mosque:''}${r.mosqueNo?' ('+r.mosqueNo+')':''}${r.wilayat?' بولاية '+r.wilayat:''}`})}
+ else{B.push({t:'title',text:'تقرير فني'});if(r.mosque)B.push({t:'sub',text:r.mosque})}
+ const kv=[['اسم '+(w==='الجامع'?'الجامع':'المسجد'),r.mosque],['رقم المسجد / الحصر',r.mosqueNo],['الموقع',[r.town,r.wilayat?'ولاية '+r.wilayat:''].filter(Boolean).join(' – ')],['المساحة',r.area],['عمر '+W,r.age],['الكثافة السكانية',r.density],['تاريخ الزيارة',fmtD(r.visitDate)]].filter(x=>x[1]);
+ if(r.rtype!=='cost'){B.push({t:'kv',rows:kv});B.push({t:'p',text:introText(r)});if(r.introExtra)B.push({t:'p',text:r.introExtra})}
+ if(has('contents')&&(lines(r.contents).length||r.condition)){H(`محتويات ${W}:`);B.push({t:'list',items:listItems(r.contents,false)});if(r.condition)B.push({t:'p',b:true,text:`ومن خلال الزيارة تبين أن حالة ${W} ${r.condition}.`})}
+ if(has('checklist')){const rows=Object.entries(r.checklist||{}).filter(([k,v])=>v&&v.s).map(([k,v])=>[k.split('|')[1],v.n||v.s,CK_SEV[v.s]]);if(rows.length){H('تقييم حالة العناصر:');B.push({t:'table',head:['العنصر','الوصف الحالي','درجة الخطورة'],widths:[28,52,20],rows})}}
+ if(has('executed')&&lines(r.executed).length){H('الأعمال المنفذة:');B.push({t:'list',items:listItems(r.executed)})}
+ if(has('ongoing')&&lines(r.ongoing).length){H('الأعمال الجاري تنفيذها:');B.push({t:'list',items:listItems(r.ongoing)})}
+ if(has('works')&&lines(r.works).length){H(r.rtype==='request'?'الأعمال المطلوبة من مقدم الطلب:':'الأعمال المطلوبة:');B.push({t:'list',items:listItems(r.works)})}
+ if(has('notes')&&r.notes){H('الملاحظات الفنية:');B.push({t:'p',text:r.notes})}
+ if(has('cost')&&r.cost.rows.some(x=>x.d)&&r.rtype!=='cost'){H('التكلفة التقديرية:');B.push(costBlock(r.cost))}
+ if(r.rtype==='cost'&&r.cost.rows.length)B.push(costBlock(r.cost));
+ if(has('progress')&&(r.progress||r.paymentStage)){H('نسبة البناء:');if(r.progress)B.push({t:'p',b:true,text:`تبلغ نسبة البناء ${r.progress}%`});if(r.paymentStage)B.push({t:'p',text:`وهذه الأعمال تندرج ضمن ${r.paymentStage}.`})}
+ if(has('opinion')&&(r.opinion||r.recommendation)){H('الرأي الفني والتوصية:');if(r.opinion)B.push({t:'p',text:r.opinion});if(r.recommendation)B.push({t:'p',b:true,text:'التوصية: '+r.recommendation.trim()+(r.recBy||r.recWithin?` على أن يتم التنفيذ${r.recBy?' بواسطة '+r.recBy:''}${r.recWithin?' خلال '+r.recWithin:''}.`:'')});if(r.priority)B.push({t:'p',b:true,text:'درجة الأولوية: '+r.priority})}
+ if(has('attach')&&lines(r.attachments).length){H('المرفقات:');B.push({t:'list',items:lines(r.attachments).map(l=>({text:'• '+l}))})}
+ B.push({t:'sign',lines:['معد التقرير:',SET().name,SET().title+' – '+SET().admin]});
+ let n=0;const pairs=(has('pairs')?r.pairs:[]).filter(p=>p.before||p.after);const groups=(has('photos')?r.photoGroups:[]).filter(g=>g.photos.length);
+ if(pairs.length){B.push({t:'pb'});B.push({t:'h',text:'صور قبل وبعد تنفيذ الأعمال'});B.push({t:'pairs',items:pairs.map(p=>({caption:p.caption,before:p.before,after:p.after}))})}
+ if(groups.length){B.push({t:'pb'});B.push({t:'h',text:'الصور المرفقة'});groups.forEach((g,gi)=>{B.push({t:'p',b:true,text:`${gi+1}/ ${g.title}`});B.push({t:'photos',items:g.photos.map(p=>({pid:p.id,caption:`صورة (${++n})${p.caption?': '+p.caption:''}`}))});if(g.note)B.push({t:'p',text:g.note})})}
+ return B}
+async function previewReport(r){const warn=[];if(r.rtype!=='cost'&&(r.recommendation||'').trim().length<15)warn.push('التقرير بدون توصية واضحة');if(!r.mosque)warn.push('اسم المسجد غير مكتوب');if(r.rtype==='maintenance'&&!(r.pairs||[]).some(p=>p.before&&p.after))warn.push('لا توجد صور قبل/بعد');showPreview(await reportBlocks(r),reportFileName(r),warn)}
+
+/* ============ المعاينة والطباعة ============ */
+let PV=null;
+function blocksHTML(B){return B.map(b=>{switch(b.t){
+ case'header':return `<div class="d-head">${b.img?`<img src="${b.img}">`:b.lines.map(esc).join('<br>')}</div>`;
+ case'title':return `<div class="d-title"><b>${esc(b.text)}</b></div>`;
+ case'sub':return `<div class="d-sub"><b>${esc(b.text)}</b></div>`;
+ case'h':return `<div class="d-h">${esc(b.text)}</div>`;
+ case'p':return `<p class="d-p${b.b?' b':''}">${esc(b.text)}</p>`;
+ case'list':return b.items.map(i=>`<div class="d-li${i.g?' g':''}">${esc(i.text)}</div>`).join('');
+ case'kv':return `<table>${b.rows.map(([k,v])=>`<tr><td class="k">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`;
+ case'table':return `<table><thead><tr>${b.head.map((h,i)=>`<th style="width:${b.widths?b.widths[i]+'%':'auto'}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r,ri)=>`<tr class="${b.totals&&ri>=b.rows.length-b.totals?'tot':''}">${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ case'photos':return `<div class="d-ph">${b.items.map(p=>`<figure><img data-pid="${p.pid}"><figcaption>${esc(p.caption)}</figcaption></figure>`).join('')}</div>`;
+ case'pairs':return b.items.map((p,i)=>`<p class="d-p b">${i+1}/ ${esc(p.caption||'')}</p><div class="d-ph pairs"><figure>${p.before?`<img data-pid="${p.before}">`:''}<figcaption>قبل</figcaption></figure><figure>${p.after?`<img data-pid="${p.after}">`:''}<figcaption>بعد</figcaption></figure></div>`).join('');
+ case'sign':return `<div class="d-sign">${b.lines.map(esc).join('<br>')}</div>`;
+ case'sigt':return `<table class="d-sigt"><tr>${b.cols.map(c=>`<th>${esc(c.label)}</th>`).join('')}</tr><tr>${b.cols.map(c=>`<td>${c.img?`<img data-pid="${c.img}"><br>`:''}${esc(c.name||'')}</td>`).join('')}</tr></table>`;
+ case'pb':return `<div class="pb"></div>`;default:return''}}).join('')}
+function showPreview(B,name,warn=[]){PV={B,name};$('#pvTitle').textContent=name;$('#pvBody').innerHTML=(warn.length?`<div style="max-width:210mm;margin:12px auto 0;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:8px 12px;border-radius:10px">⚠️ قبل الإرسال: ${warn.map(esc).join(' · ')}</div>`:'')+`<div class="paper">${blocksHTML(B)}</div>`;$('#preview').style.display='block';hydrate($('#pvBody'))}
+if(IN_FRAME)$('#pvPrint').textContent='📄 PDF (ملف جاهز للطباعة)';
+$('#pvClose').onclick=()=>{$('#preview').style.display='none';PV=null};
+$('#pvPrint').onclick=async()=>{if(IN_FRAME){await hydrate($('#pvBody'));const css=$('style').textContent;const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(PV.name)}</title><style>${css}\n#preview{display:block!important;position:static;background:#cfd6d6}</style></head><body><div id="preview">${$('#pvBody .paper').outerHTML}</div><script>addEventListener('load',()=>setTimeout(()=>print(),500))<\/script></body></html>`;toast('افتح الملف ثم اختر «حفظ كـ PDF» من نافذة الطباعة',6000);return dl(new Blob([html],{type:'text/html'}),PV.name+' (للطباعة).html')}await hydrate($('#pvBody'));const t=document.title;document.title=PV.name;const t0=Date.now();try{window.print();if(Date.now()-t0<250)toast('إذا لم تظهر نافذة الطباعة: نزّل ملف Word واحفظه PDF، أو افتح البرنامج من الملف المحفوظ على جهازك',6000)}catch(e){toast('الطباعة غير متاحة هنا: نزّل ملف Word ثم احفظه PDF، أو افتح البرنامج من الملف المحفوظ على جهازك')}setTimeout(()=>document.title=t,1500)};
+$('#pvWord').onclick=()=>PV&&exportWord(PV.B,PV.name);
+
+/* ============ مولّد ملفات Word (DOCX) ============ */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+function zip(files){const enc=new TextEncoder();const parts=[],cen=[];let off=0;
+ for(const f of files){const name=enc.encode(f.name);const data=typeof f.data==='string'?enc.encode(f.data):f.data;const crc=CRC(data);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+  parts.push(new Uint8Array(h.buffer),name,data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length}
+ const cs=cen.reduce((a,b)=>a+b.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+const xe=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+function b64bytes(d){const s=atob(d.split(',')[1]);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function imgDims(d){return new Promise(res=>{const i=new Image();i.onload=()=>res([i.naturalWidth,i.naturalHeight]);i.onerror=()=>res([4,3]);i.src=d})}
+async function exportWord(B,name){toast('جارٍ إنشاء ملف Word…',6000);
+ const media=[];let docPr=1;
+ const run=(t,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${o.b?'<w:b/><w:bCs/>':''}${o.u?'<w:u w:val="single"/>':''}<w:sz w:val="${o.sz||26}"/><w:szCs w:val="${o.sz||26}"/><w:rtl/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+ const para=(inner,o={})=>`<w:p><w:pPr>${o.pb?'<w:pageBreakBefore/>':''}${o.keep?'<w:keepNext/>':''}<w:bidi/><w:spacing w:before="${o.before||0}" w:after="${o.after??100}" w:line="${o.line||300}" w:lineRule="auto"/>${o.ind?`<w:ind w:start="${o.ind}"/>`:''}<w:jc w:val="${o.jc||'both'}"/></w:pPr>${inner}</w:p>`;
+ const P=(t,o={})=>para(String(t).split('\n').map((x,i)=>(i?'<w:r><w:br/></w:r>':'')+run(x,o)).join(''),o);
+ const imgRun=async(pid,maxW,maxH)=>{const d=pid.startsWith('data:')?pid:await photo(pid);if(!d)return '';const[w,h]=await imgDims(d);let cw=maxW,ch=cw*h/w;if(ch>maxH){ch=maxH;cw=ch*w/h}const id='rIdM'+(media.length+1);const ext=d.startsWith('data:image/png')?'png':'jpeg';media.push({id,file:`media/img${media.length+1}.${ext}`,data:b64bytes(d)});const n=docPr++;const cx=Math.round(cw),cy=Math.round(ch);
+  return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Picture ${n}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${n}" name="img${n}.${ext}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`};
+ const FULL=9638,CM=360000;
+ const cell=(content,w,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}<w:vAlign w:val="${o.va||'top'}"/></w:tcPr>${content||'<w:p/>'}</w:tc>`;
+ const table=(rows,widths,o={})=>{const ws=widths.map(x=>Math.round(FULL*x/100));const bd=o.noBorder?'none':'single';return `<w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="${FULL}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="${bd}" w:sz="4" w:space="0" w:color="444444"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((r,ri)=>`<w:tr>${ri===0&&o.head?'<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>':'<w:trPr><w:cantSplit/></w:trPr>'}${r.map((c,ci)=>cell(c,ws[ci],{fill:(o.head&&ri===0)?'D9ECE9':(o.kv&&ci===0)?'EEF6F5':(o.tot&&ri>=rows.length-o.tot)?'F3F4F6':'',va:o.va})).join('')}</w:tr>`).join('')}</w:tbl>${para('',{after:60})}`};
+ let body='',pendingPB=false;
+ for(const b of B){const pb=pendingPB;pendingPB=false;
+  switch(b.t){
+  case'header':if(b.img)body+=para(await imgRun(b.img,17*CM,4*CM),{jc:'center',after:120});else body+=table([[b.lines.map(l=>P(l,{b:true,sz:24,after:0,jc:'start'})).join('')]],[100],{noBorder:true})+'';body+=para('',{after:40});break;
+  case'title':body+=P(b.text,{b:true,u:true,sz:34,jc:'center',after:60,pb});break;
+  case'sub':body+=P(b.text,{b:true,sz:30,jc:'center',after:160});break;
+  case'h':body+=P(b.text,{b:true,u:true,sz:28,before:160,after:80,keep:true,pb});break;
+  case'p':body+=P(b.text,{b:b.b,pb});break;
+  case'list':body+=b.items.map(i=>P(i.text,{b:i.g,ind:i.g?0:280,after:40,before:i.g?80:0})).join('');break;
+  case'kv':body+=table(b.rows.map(([k,v])=>[P(k,{b:true,after:0,jc:'start'}),P(v,{after:0,jc:'start'})]),[30,70],{kv:true});break;
+  case'table':body+=table([b.head.map(h=>P(h,{b:true,sz:22,after:0,jc:'center'})),...b.rows.map((r,ri)=>r.map(c=>P(c,{sz:22,after:0,jc:'start',b:b.totals&&ri>=b.rows.length-b.totals})))],b.widths||b.head.map(()=>100/b.head.length),{head:true,tot:b.totals});break;
+  case'photos':{const rows=[];for(let i=0;i<b.items.length;i+=2){const row=[];for(const p of b.items.slice(i,i+2))row.push(para(await imgRun(p.pid,8.1*CM,6.6*CM),{jc:'center',after:40})+P(p.caption,{sz:20,jc:'center',after:40}));if(row.length<2)row.push('<w:p/>');rows.push(row)}body+=table(rows,[50,50],{noBorder:true});break}
+  case'pairs':for(const [i,p] of b.items.entries()){body+=P(`${i+1}/ ${p.caption||''}`,{b:true,keep:true});const c=async(id,l)=>(id?para(await imgRun(id,8.1*CM,6*CM),{jc:'center',after:40}):'<w:p/>')+P(l,{b:true,sz:22,jc:'center',after:40});body+=table([[await c(p.before,'قبل'),await c(p.after,'بعد')]],[50,50],{noBorder:true})}break;
+  case'sign':body+=para('',{after:200})+b.lines.map(l=>P(l,{b:true,after:20})).join('');break;
+  case'sigt':{const ws=b.cols.map(()=>100/b.cols.length);const r2=[];for(const c of b.cols)r2.push((c.img?para(await imgRun(c.img,5*CM,2.2*CM),{jc:'center',after:0}):para('',{after:600}))+P(c.name||'',{jc:'center',after:0}));body+=table([b.cols.map(c=>P(c.label,{b:true,jc:'center',after:0})),r2],ws,{head:true});break}
+  case'pb':pendingPB=true;break}}
+ const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`;
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="en-US" w:bidi="ar-OM"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:bidi/><w:spacing w:after="100" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:bidi/></w:pPr><w:rPr><w:rtl/></w:rPr></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
+ const files=[{name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`},
+ {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`},
+ {name:'word/_rels/document.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${media.map(m=>`<Relationship Id="${m.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${m.file}"/>`).join('')}</Relationships>`},
+ {name:'word/document.xml',data:doc},{name:'word/styles.xml',data:styles},...media.map(m=>({name:'word/'+m.file,data:m.data}))];
+ const blob=zip(files);window.__lastDocx=blob;dl(blob,name+'.docx');toast('تم تنزيل ملف Word ✔')}
+
+/* ============ الزيارات ============ */
+const VST=['مخططة','منفذة','مؤجلة','ملغاة'];
+function editVisit(v){const isNew=!v.id;const o=Object.assign({id:'v'+uid(),type:'visit',date:todayISO(),mosque:'',mosqueNo:'',region:regions()[0]||'',purpose:PURPOSES[0],status:'مخططة',corrNo:'',notes:'',reportId:''},v);
+ formModal(isNew?'زيارة جديدة':'تعديل الزيارة',[{k:'date',label:'التاريخ',type:'date'},{k:'region',label:'المنطقة',type:'select',options:regions()},{k:'mosque',label:'المسجد',list:'dlMosques'},{k:'mosqueNo',label:'رقم الحصر'},{k:'purpose',label:'الغرض',full:true,list:'dlPur2'},{k:'status',label:'الحالة',type:'select',options:VST},{k:'corrNo',label:'رقم المراسلة (اختياري)'},{k:'notes',label:'ملاحظات',type:'textarea',full:true,rows:2}],o,x=>{save(x,true);toast('حُفظت الزيارة');if(S.view.tab==='visits'||S.view.tab==='home')render()},{del:isNew?null:async()=>{await remove(o);render()}});
+ const dlp=document.createElement('datalist');dlp.id='dlPur2';dlp.innerHTML=PURPOSES.map(x=>`<option>${x}</option>`).join('');$('.mod .box').appendChild(dlp)}
+function vVisits(app){app=fresh(app);const m=S.view.month||monthISO();const V=byType('visit').filter(v=>(v.date||'').startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date));const t=todayISO(),lim=+SET().reportDays||1;
+ const R=[...new Set([...regions(),...V.map(v=>v.region||'أخرى')])];
+ app.innerHTML=`<h2 class="pg">خطة الزيارات الشهرية<span class="sp"></span><button class="btn" id="nV">+ زيارة</button></h2>
+ <div class="card row"><label class="f" style="flex:1;min-width:160px"><span>الشهر</span><input type="month" id="mon" value="${m}"></label><div class="mut" style="flex:2">المنفذة ${V.filter(v=>v.status==='منفذة').length} من ${V.length} · التقارير المكتملة ${V.filter(v=>v.reportId).length}<br>القاعدة: يُكتب التقرير في يوم الزيارة أو اليوم التالي.</div><button class="btn sec" id="ex">⬇️ تصدير الخطة</button><button class="btn sec" id="cp" title="نسخ الزيارات غير المنفذة إلى الشهر التالي">↪ ترحيل غير المنفذ</button></div>
+ ${R.map(reg=>{const L=V.filter(v=>(v.region||'أخرى')===reg);return `<div class="card reg"><h3>📍 ${esc(reg)} <span class="pill">${L.length}</span><span style="flex:1"></span><button class="btn sm ghost" data-addr="${esc(reg)}">+ زيارة هنا</button></h3>${L.length?`<div class="list">${L.map(v=>{const late=v.status==='منفذة'&&!v.reportId&&daysBetween(v.date,t)>lim;return `<div class="it" style="flex-wrap:wrap"><div class="m" data-ev="${v.id}"><div class="t">${esc(v.mosque||'—')} ${v.mosqueNo?`<span class="mut">(${esc(v.mosqueNo)})</span>`:''}</div><div class="mut">${fmtD(v.date)} · ${esc(v.purpose||'')}</div>${late?'<div class="warn">⛔ التقرير متأخر</div>':''}</div><select data-vs="${v.id}" style="width:auto">${VST.map(s=>`<option${s===v.status?' selected':''}>${s}</option>`).join('')}</select>${v.reportId&&S.items.get(v.reportId)?`<button class="btn sm sec" data-or="${v.reportId}">📄 التقرير</button>`:`<button class="btn sm" data-mr="${v.id}">📝 ابدأ التقرير</button>`}</div>`}).join('')}</div>`:'<div class="mut">لا توجد زيارات لهذه المنطقة هذا الشهر.</div>'}</div>`}).join('')}`;
+ $('#mon').onchange=e=>{S.view.month=e.target.value;render()};
+ $('#nV').onclick=()=>editVisit({date:m===monthISO()?todayISO():m+'-01'});
+ $$('[data-addr]',app).forEach(b=>b.onclick=()=>editVisit({region:b.dataset.addr,date:m===monthISO()?todayISO():m+'-01'}));
+ $$('[data-ev]',app).forEach(el=>el.onclick=()=>editVisit(S.items.get(el.dataset.ev)));
+ $$('[data-vs]',app).forEach(s=>s.onchange=()=>{const v=S.items.get(s.dataset.vs);v.status=s.value;save(v,true);render()});
+ $$('[data-or]',app).forEach(b=>b.onclick=()=>go('reports',b.dataset.or));
+ $$('[data-mr]',app).forEach(b=>b.onclick=()=>{const v=S.items.get(b.dataset.mr);const rt=/سير الأعمال|نسبة/.test(v.purpose)?'progress':/الطلب/.test(v.purpose)?'request':/صيانة المنفذة/.test(v.purpose)?'maintenance':'inspection';const r=newReport({rtype:rt,mosque:v.mosque,mosqueNo:v.mosqueNo,visitDate:v.date,purpose:v.purpose,corrNo:v.corrNo,visitId:v.id});autofillMosque(r,v.mosque);save(r,true);v.reportId=r.id;if(v.status==='مخططة')v.status='منفذة';save(v,true);go('reports',r.id)});
+ $('#ex').onclick=()=>{const B=[...headerBlock(),{t:'title',text:'خطة الزيارات الميدانية – شهر '+monthName(m)},{t:'p',text:`المهندس: ${SET().name} – ${SET().title}`}];R.forEach(reg=>{const L=V.filter(v=>(v.region||'أخرى')===reg);if(!L.length)return;B.push({t:'h',text:'منطقة '+reg+` (${L.length} زيارات)`});B.push({t:'table',head:['م','المسجد','رقم الحصر','التاريخ','الغرض','الحالة'],widths:[6,26,13,14,28,13],rows:L.map((v,i)=>[String(i+1),v.mosque,v.mosqueNo||'',fmtD(v.date),v.purpose||'',v.status])})});showPreview(B,'خطة الزيارات - '+monthName(m))};
+ $('#cp').onclick=()=>{const L=V.filter(v=>v.status==='مخططة'||v.status==='مؤجلة');if(!L.length)return toast('لا توجد زيارات غير منفذة');const[y,mm]=m.split('-').map(Number);const nm=(mm===12?y+1:y)+'-'+String(mm===12?1:mm+1).padStart(2,'0');L.forEach(v=>{save({...v,id:'v'+uid(),date:nm+'-01',status:'مخططة',reportId:'',notes:(v.notes?v.notes+' – ':'')+'مرحّلة من '+monthName(m)},true);v.status='مؤجلة';save(v,true)});S.view.month=nm;toast('رُحّلت '+L.length+' زيارة إلى '+monthName(nm));render()}}
+
+/* ============ المشاريع ============ */
+function newProject(){return{id:'j'+uid(),type:'project',name:'',mosque:'',mosqueNo:'',region:'',contractor:'',contractorPhone:'',agent:'',value:'',contribution:'',startDate:todayISO(),endDate:'',status:'قيد التنفيذ',notes:'',payments:[],milestones:[],minutes:[],delays:[],created:Date.now()}}
+function projProgress(p){const m=(p.minutes||[]).filter(x=>x.progress!==''&&x.progress!=null).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).at(-1);return m?num(m.progress):0}
+function timePct(p){if(!p.startDate||!p.endDate)return null;const tot=daysBetween(p.startDate,p.endDate);if(tot<=0)return null;return Math.max(0,Math.min(100,Math.round(daysBetween(p.startDate,todayISO())/tot*100)))}
+function vProjects(app){app=fresh(app);const L=byType('project').sort((a,b)=>b.updated-a.updated);
+ app.innerHTML=`<h2 class="pg">المشاريع والمقاولون<span class="sp"></span><button class="btn" id="nP">+ مشروع جديد</button></h2>
+ <div class="card list" style="padding:0">${L.length?L.map(p=>{const pr=projProgress(p),tp=timePct(p),dl=(p.delays||[]).reduce((a,d)=>a+num(d.days),0);return `<div class="it" data-id="${p.id}"><div class="m"><div class="t">${esc(p.name||'مشروع بدون اسم')}</div><div class="mut">${esc(p.mosque||'')} · ${esc(p.contractor||'بدون مقاول')} · ${esc(p.status)}</div><div class="prog" style="margin-top:4px"><i style="width:${pr}%"></i></div><div class="mut">الإنجاز ${pr}%${tp!=null?` · الوقت المنقضي ${tp}%`:''}${dl?` · تأخير موثق ${dl} يوم`:''}</div></div>${tp!=null&&tp-pr>15&&p.status!=='منتهي'?'<span class="pill r">متأخر</span>':''}</div>`}).join(''):'<div class="it mut">لا توجد مشاريع. أضف مشروعاً لمتابعة جدوله ودفعاته ومحاضره.</div>'}</div>`;
+ $('#nP').onclick=()=>{const p=newProject();save(p,true);go('projects',p.id)};$$('.it[data-id]',app).forEach(el=>el.onclick=()=>go('projects',el.dataset.id))}
+const PAY_ST=['لم تستحق','مستحقة','مصروفة'];const PARTIES=['المقاول','وكيل المسجد','الوزارة / الإدارة','جهة حكومية أخرى','ظروف جوية / قاهرة','توريد المواد','أخرى'];
+function vProject(app){app=fresh(app);const p=S.items.get(S.view.id);if(!p)return go('projects');const pr=projProgress(p),tp=timePct(p);const val=num(p.value);
+ const paid=(p.payments||[]).filter(x=>x.status==='مصروفة').reduce((a,x)=>a+payAmt(p,x),0);const pctSum=(p.payments||[]).reduce((a,x)=>a+num(x.percent),0);
+ const dByParty={};(p.delays||[]).forEach(d=>dByParty[d.party||'أخرى']=(dByParty[d.party||'أخرى']||0)+num(d.days));
+ app.innerHTML=`${mosqueDatalist()}<div class="bar row"><button class="btn ghost sm" id="back">→ المشاريع</button><span style="flex:1"></span><button class="btn sm" id="sum">📄 ملخص المشروع</button><button class="btn sm sec" id="dlog">📑 سجل التأخير</button><button class="btn sm red" id="del">🗑</button></div>
+ <details class="card" open><summary>بيانات المشروع</summary><div class="bd"><div class="grid">${fld(p,'name','اسم المشروع','text',{ph:'تكملة بناء المحلات – جامع بن عمر'})}${fld(p,'mosque','المسجد','text',{list:'dlMosques'})}${fld(p,'mosqueNo','رقم الحصر')}${fld(p,'region','المنطقة','select',{options:['',...regions()]})}${fld(p,'contractor','المقاول')}${fld(p,'contractorPhone','هاتف المقاول','tel')}${fld(p,'agent','وكيل المسجد')}${fld(p,'value','قيمة العقد (ر.ع)','number')}${fld(p,'contribution','مساهمة الوزارة (ر.ع)','number')}${fld(p,'startDate','تاريخ البدء','date')}${fld(p,'endDate','تاريخ الانتهاء التعاقدي','date')}${fld(p,'status','الحالة','select',{options:['لم يبدأ','قيد التنفيذ','متوقف','منتهي']})}${fld(p,'notes','ملاحظات','textarea',{full:true,rows:2})}</div>
+ <div style="margin-top:10px"><div class="prog"><i style="width:${pr}%"></i></div><div class="mut">نسبة الإنجاز (من آخر محضر): <b>${pr}%</b>${tp!=null?` · الوقت المنقضي: <b>${tp}%</b> ${tp-pr>15?'<span class="warn">– الإنجاز أقل من المتوقع</span>':'<span class="ok">– ضمن المعدل</span>'}`:''}</div></div></div></details>
+ <details class="card" open><summary>مراحل الدفع<span class="hint">المصروف ${money(paid)} ر.ع${val?` (${Math.round(paid/val*100)}%)`:''} · مجموع النسب ${pctSum}%</span></summary><div class="bd"><div class="tw"><table class="t"><tr><th>الدفعة</th><th>النسبة</th><th>المبلغ</th><th>شرط الاستحقاق</th><th>الحالة</th><th>التاريخ</th><th></th></tr>${(p.payments||[]).map((x,i)=>`<tr><td>${esc(x.stage)}</td><td>${esc(x.percent)}%</td><td>${money(payAmt(p,x))}</td><td>${esc(x.condition)}</td><td><select data-pst="${i}">${PAY_ST.map(s=>`<option${s===x.status?' selected':''}>${s}</option>`).join('')}</select></td><td>${fmtD(x.date)}</td><td><button class="btn sm ghost" data-pe="${i}">✎</button></td></tr>`).join('')}</table></div>
+ <div class="row" style="margin-top:8px"><button class="btn sm" id="pyAdd">+ دفعة</button>${(p.payments||[]).length?'':'<button class="btn sm sec" id="pyTpl">مراحل نموذجية (4 دفعات)</button>'}</div>${pctSum&&pctSum!==100?`<div class="warn">مجموع نسب الدفعات ${pctSum}% (يفترض 100%)</div>`:''}</div></details>
+ <details class="card" open><summary>الجدول الزمني والمراحل</summary><div class="bd"><div class="tw"><table class="t"><tr><th>المرحلة</th><th>التاريخ المخطط</th><th>التاريخ الفعلي</th><th>الفرق</th><th></th></tr>${(p.milestones||[]).map((x,i)=>{const diff=x.planned&&x.actual?daysBetween(x.planned,x.actual):(x.planned&&!x.actual&&x.planned<todayISO()?daysBetween(x.planned,todayISO()):null);return `<tr><td>${esc(x.name)}</td><td>${fmtD(x.planned)}</td><td>${fmtD(x.actual)||'—'}</td><td>${diff==null?'':diff>0?`<span class="warn">+${diff} يوم</span>`:`<span class="ok">${diff} يوم</span>`}</td><td><button class="btn sm ghost" data-me="${i}">✎</button></td></tr>`}).join('')}</table></div><button class="btn sm" id="msAdd" style="margin-top:8px">+ مرحلة</button></div></details>
+ <details class="card" open><summary>محاضر زيارات المتابعة<span class="hint">${(p.minutes||[]).length} محضر</span></summary><div class="bd"><div class="list">${(p.minutes||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(m=>{const i=p.minutes.indexOf(m);return `<div class="it" style="cursor:default;flex-wrap:wrap"><div class="m"><div class="t">${fmtD(m.date)} – الإنجاز ${esc(m.progress||'?')}%</div><div class="mut">${esc((m.works||'').slice(0,90))}</div></div>${m.sig?'<span class="pill g">موقّع</span>':`<button class="btn sm sec" data-sg="${i}">✍️ توقيع المقاول</button>`}<button class="btn sm ghost" data-mn="${i}">✎</button><button class="btn sm" data-mx="${i}">📄 المحضر</button></div>`}).join('')||'<div class="mut">لا توجد محاضر.</div>'}</div><button class="btn sm" id="mnAdd" style="margin-top:8px">+ محضر زيارة</button></div></details>
+ <details class="card" open><summary>سجل أسباب التأخير<span class="hint">${Object.entries(dByParty).map(([k,v])=>`${k}: ${v} يوم`).join(' · ')||'لا يوجد'}</span></summary><div class="bd"><p class="mut">سجّل كل سبب تأخير يوم حدوثه مع الإثبات. يفيدك هذا السجل عند دراسة طلبات الإعفاء من غرامات التأخير.</p><div class="tw"><table class="t"><tr><th>التاريخ</th><th>السبب</th><th>الجهة المسؤولة</th><th>الأيام</th><th>إثبات</th><th></th></tr>${(p.delays||[]).map((d,i)=>`<tr><td>${fmtD(d.date)}</td><td>${esc(d.cause)}</td><td>${esc(d.party)}</td><td>${esc(d.days)}</td><td>${d.photo?'📷':''} ${esc(d.ref||'')}</td><td><button class="btn sm ghost" data-de="${i}">✎</button></td></tr>`).join('')}</table></div><div class="row" style="margin-top:8px"><button class="btn sm" id="dAdd">+ سبب تأخير</button></div></div></details>`;
+ bind(app,p,(k,el,ch)=>{if(k==='mosque'&&ch&&autofillMosque(p,el.value)){save(p);render()}});
+ const re=()=>{save(p,true);render()};
+ $('#back').onclick=()=>go('projects');$('#del').onclick=async()=>{if(await ask('حذف المشروع وكل بياناته؟','حذف')){await remove(p);go('projects')}};
+ const payF=[{k:'stage',label:'اسم الدفعة'},{k:'percent',label:'النسبة %',type:'number'},{k:'amount',label:'المبلغ (ر.ع)',type:'number',help:'اتركه فارغاً ليُحسب من النسبة × قيمة العقد'},{k:'condition',label:'شرط الاستحقاق',full:true},{k:'status',label:'الحالة',type:'select',options:PAY_ST},{k:'date',label:'تاريخ الصرف',type:'date'}];
+ const fixAmt=x=>x;
+ $('#pyAdd').onclick=()=>formModal('دفعة جديدة',payF,{stage:`الدفعة ${['الأولى','الثانية','الثالثة','الرابعة','الخامسة'][p.payments.length]||''}`,percent:'',amount:'',condition:'',status:'لم تستحق',date:''},x=>{p.payments.push(fixAmt(x));re()});
+ const tpl=$('#pyTpl');if(tpl)tpl.onclick=()=>{[['الدفعة الأولى',20,'عند توقيع العقد واستلام الموقع وبدء العمل'],['الدفعة الثانية',30,'عند الانتهاء من الهيكل الخرساني'],['الدفعة الثالثة',30,'عند الانتهاء من أعمال التشطيبات والتمديدات'],['الدفعة الأخيرة',20,'بعد الاستلام النهائي وانتهاء فترة الضمان']].forEach(([s,pc,c])=>p.payments.push(fixAmt({stage:s,percent:String(pc),amount:'',condition:c,status:'لم تستحق',date:''})));re()};
+ $$('[data-pe]',app).forEach(b=>b.onclick=()=>{const i=+b.dataset.pe;formModal('تعديل الدفعة',payF,p.payments[i],x=>{p.payments[i]=fixAmt(x);re()},{del:()=>{p.payments.splice(i,1);re()}})});
+ $$('[data-pst]',app).forEach(s=>s.onchange=()=>{const x=p.payments[+s.dataset.pst];x.status=s.value;if(s.value==='مصروفة'&&!x.date)x.date=todayISO();re()});
+ const msF=[{k:'name',label:'المرحلة',full:true},{k:'planned',label:'التاريخ المخطط',type:'date'},{k:'actual',label:'التاريخ الفعلي',type:'date'}];
+ $('#msAdd').onclick=()=>formModal('مرحلة جديدة',msF,{name:'',planned:'',actual:''},x=>{p.milestones.push(x);re()});
+ $$('[data-me]',app).forEach(b=>b.onclick=()=>{const i=+b.dataset.me;formModal('تعديل المرحلة',msF,p.milestones[i],x=>{p.milestones[i]=x;re()},{del:()=>{p.milestones.splice(i,1);re()}})});
+ const mnF=[{k:'date',label:'تاريخ الزيارة',type:'date'},{k:'progress',label:'نسبة الإنجاز %',type:'number'},{k:'attendees',label:'الحضور',full:true},{k:'works',label:'الأعمال المنجزة منذ الزيارة السابقة',type:'textarea',full:true,rows:3},{k:'notes',label:'الملاحظات الفنية',type:'textarea',full:true,rows:3},{k:'actions',label:'المطلوب من المقاول',type:'textarea',full:true,rows:3},{k:'deadline',label:'المهلة المحددة',ph:'أسبوعان'},{k:'signer',label:'اسم ممثل المقاول'}];
+ $('#mnAdd').onclick=()=>formModal('محضر زيارة متابعة',mnF,{date:todayISO(),progress:String(pr||''),attendees:`المهندس ${SET().name}${p.contractor?'، ممثل المقاول ('+p.contractor+')':''}`,works:'',notes:'',actions:'',deadline:'',signer:'',sig:''},x=>{p.minutes.push(x);re()});
+ $$('[data-mn]',app).forEach(b=>b.onclick=()=>{const i=+b.dataset.mn;formModal('تعديل المحضر',mnF,p.minutes[i],x=>{p.minutes[i]=x;re()},{del:async()=>{const m=p.minutes.splice(i,1)[0];if(m.sig)await DB.delPhoto(m.sig);re()}})});
+ $$('[data-sg]',app).forEach(b=>b.onclick=()=>sigPad(async d=>{const id='p'+uid();await DB.putPhoto(id,d);S.photoCache.set(id,d);p.minutes[+b.dataset.sg].sig=id;re()}));
+ $$('[data-mx]',app).forEach(b=>b.onclick=()=>{const m=p.minutes[+b.dataset.mx];showPreview(minutesBlocks(p,m),safeName('محضر زيارة - '+(p.name||p.mosque)+' - '+m.date))});
+ const dF=[{k:'date',label:'التاريخ',type:'date'},{k:'days',label:'عدد أيام التأخير',type:'number'},{k:'cause',label:'سبب التأخير',type:'textarea',full:true,rows:2},{k:'party',label:'الجهة المسؤولة',type:'select',options:PARTIES},{k:'ref',label:'مرجع الإثبات (رسالة/محضر/صورة)'}];
+ $('#dAdd').onclick=()=>formModal('سبب تأخير',dF,{date:todayISO(),days:'',cause:'',party:'المقاول',ref:''},x=>{p.delays.push(x);re()});
+ $$('[data-de]',app).forEach(b=>b.onclick=()=>{const i=+b.dataset.de;formModal('تعديل سبب التأخير',dF,p.delays[i],x=>{p.delays[i]=x;re()},{del:()=>{p.delays.splice(i,1);re()}})});
+ $('#dlog').onclick=()=>showPreview(delayBlocks(p),safeName('سجل أسباب التأخير - '+(p.name||p.mosque)));
+ $('#sum').onclick=()=>showPreview(projectBlocks(p),safeName('ملخص مشروع - '+(p.name||p.mosque)))}
+function projInfo(p){return{t:'kv',rows:[['المشروع',p.name],['المسجد',[p.mosque,p.mosqueNo?'('+p.mosqueNo+')':''].join(' ')],['المقاول',p.contractor],['وكيل المسجد',p.agent],['قيمة العقد',p.value?money(num(p.value))+' ر.ع':''],['مساهمة الوزارة',p.contribution?money(num(p.contribution))+' ر.ع':''],['مدة التنفيذ',p.startDate?`من ${fmtD(p.startDate)} إلى ${fmtD(p.endDate)||'—'}`:'']].filter(x=>x[1]&&x[1].trim())}}
+function minutesBlocks(p,m){const B=[...headerBlock(),{t:'title',text:'محضر زيارة متابعة ميدانية'},{t:'sub',text:p.name||p.mosque},projInfo(p),{t:'p',text:`تمت زيارة موقع المشروع بتاريخ ${fmtD(m.date)}${m.attendees?' بحضور: '+m.attendees:''}، وذلك للوقوف على سير الأعمال، وتبين الآتي:`}];let h=0;
+ if(m.progress)B.push({t:'h',text:`${++h}/ نسبة الإنجاز:`},{t:'p',b:true,text:`تبلغ نسبة الإنجاز ${m.progress}%`});
+ if(m.works)B.push({t:'h',text:`${++h}/ الأعمال المنجزة:`},{t:'list',items:listItems(m.works)});
+ if(m.notes)B.push({t:'h',text:`${++h}/ الملاحظات الفنية:`},{t:'p',text:m.notes});
+ if(m.actions)B.push({t:'h',text:`${++h}/ المطلوب من المقاول:`},{t:'list',items:listItems(m.actions)});
+ if(m.deadline)B.push({t:'p',b:true,text:'المهلة المحددة للتنفيذ: '+m.deadline});
+ B.push({t:'p',text:'وقد تم الاطلاع على ما ورد في هذا المحضر والتوقيع عليه من الطرفين.'});
+ B.push({t:'sigt',cols:[{label:'مهندس الإدارة',name:SET().name},{label:'ممثل المقاول',name:m.signer||p.contractor||'',img:m.sig||''}]});return B}
+function delayBlocks(p){const D=(p.delays||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));const by={};D.forEach(d=>by[d.party]=(by[d.party]||0)+num(d.days));const tot=D.reduce((a,d)=>a+num(d.days),0);
+ return[...headerBlock(),{t:'title',text:'سجل توثيق أسباب التأخير'},{t:'sub',text:p.name||p.mosque},projInfo(p),{t:'h',text:'1/ تفاصيل حالات التأخير:'},{t:'table',head:['م','التاريخ','سبب التأخير','الجهة المسؤولة','الأيام','الإثبات'],widths:[5,13,40,17,8,17],rows:D.map((d,i)=>[String(i+1),fmtD(d.date),d.cause,d.party,String(d.days||''),d.ref||''])},{t:'h',text:'2/ ملخص أيام التأخير حسب الجهة:'},{t:'table',head:['الجهة','عدد الأيام'],widths:[70,30],rows:[...Object.entries(by).map(([k,v])=>[k,String(v)]),['الإجمالي',String(tot)]],totals:1},{t:'p',text:`أيام التأخير غير المنسوبة للمقاول: ${tot-(by['المقاول']||0)} يوم من أصل ${tot} يوم.`},{t:'sign',lines:['معد السجل:',SET().name,SET().title]}]}
+function projectBlocks(p){const pr=projProgress(p);const B=[...headerBlock(),{t:'title',text:'ملخص متابعة مشروع'},{t:'sub',text:p.name||p.mosque},projInfo(p),{t:'p',b:true,text:`نسبة الإنجاز الحالية: ${pr}%${timePct(p)!=null?' – الوقت المنقضي من مدة العقد: '+timePct(p)+'%':''}`}];
+ if((p.payments||[]).length)B.push({t:'h',text:'مراحل الدفع:'},{t:'table',head:['الدفعة','النسبة','المبلغ (ر.ع)','شرط الاستحقاق','الحالة'],widths:[18,10,15,40,17],rows:p.payments.map(x=>[x.stage,x.percent+'%',money(payAmt(p,x)),x.condition,x.status+(x.date?' '+fmtD(x.date):'')])});
+ if((p.milestones||[]).length)B.push({t:'h',text:'الجدول الزمني:'},{t:'table',head:['المرحلة','المخطط','الفعلي'],widths:[50,25,25],rows:p.milestones.map(x=>[x.name,fmtD(x.planned),fmtD(x.actual)||'—'])});
+ if((p.minutes||[]).length)B.push({t:'h',text:'زيارات المتابعة:'},{t:'table',head:['التاريخ','الإنجاز','أبرز الملاحظات'],widths:[18,12,70],rows:p.minutes.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(m=>[fmtD(m.date),(m.progress||'')+'%',m.notes||m.works||''])});
+ if((p.delays||[]).length)B.push({t:'h',text:'أسباب التأخير الموثقة:'},{t:'table',head:['التاريخ','السبب','الجهة','الأيام'],widths:[15,55,20,10],rows:p.delays.map(d=>[fmtD(d.date),d.cause,d.party,String(d.days||'')])});
+ B.push({t:'sign',lines:['معد التقرير:',SET().name,SET().title]});return B}
+function sigPad(onDone){modal(`<h3>توقيع ممثل المقاول</h3><canvas class="sig"></canvas><div class="row" style="margin-top:10px"><button class="btn" data-a="ok">اعتماد التوقيع</button><button class="btn sec" data-a="clr">مسح</button><button class="btn ghost" data-a="no">إلغاء</button></div>`,(m,close)=>{const c=$('canvas',m);const r=c.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;const x=c.getContext('2d');x.lineWidth=5;x.lineCap='round';x.strokeStyle='#0b2a6b';let dn=false,drawn=false;const pt=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*2,(e.clientY-b.top)*2]};
+ c.onpointerdown=e=>{dn=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...pt(e))};c.onpointermove=e=>{if(!dn)return;x.lineTo(...pt(e));x.stroke();drawn=true};c.onpointerup=()=>dn=false;
+ $('[data-a=clr]',m).onclick=()=>{x.clearRect(0,0,c.width,c.height);drawn=false};$('[data-a=no]',m).onclick=close;
+ $('[data-a=ok]',m).onclick=()=>{if(!drawn)return toast('لم يتم التوقيع');const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(c,0,0);onDone(o.toDataURL('image/jpeg',.85));close()}})}
+
+/* ============ الإنجاز الشهري ============ */
+function vMonthly(app){app=fresh(app);const m=S.view.month2||(()=>{const d=new Date();d.setDate(0);return S.view.month2=monthISO()})();const id='m-'+m;let M=S.items.get(id);if(!M){M={id,type:'monthly',month:m,problems:'',proposals:'',other:'',response:''};S.items.set(id,M)}
+ const V=byType('visit').filter(v=>(v.date||'').startsWith(m));const done=V.filter(v=>v.status==='منفذة');const R=byType('report').filter(r=>(r.visitDate||'').startsWith(m));const P=byType('project').filter(p=>p.status!=='منتهي'||(p.minutes||[]).some(x=>(x.date||'').startsWith(m)));
+ const mins=P.flatMap(p=>(p.minutes||[]).filter(x=>(x.date||'').startsWith(m)));const ontime=done.filter(v=>{const r=S.items.get(v.reportId);return r&&r.created&&daysBetween(v.date,new Date(r.created).toISOString().slice(0,10))<=(+SET().reportDays||1)}).length;
+ app.innerHTML=`<h2 class="pg">تقرير الإنجاز الشهري<span class="sp"></span><button class="btn" id="pv">👁️ معاينة / PDF</button><button class="btn sec" id="wd">⬇️ Word</button></h2>
+ <div class="card"><label class="f" style="max-width:240px"><span>الشهر</span><input type="month" id="mon" value="${m}"></label></div>
+ <div class="stats"><div class="stat"><b>${done.length}</b>زيارات منفذة من ${V.length}</div><div class="stat"><b>${R.length}</b>تقارير فنية</div><div class="stat"><b>${ontime}/${done.length}</b>تقارير في موعدها</div><div class="stat"><b>${mins.length}</b>زيارات متابعة مشاريع</div></div>
+ <div class="card"><b>يُجمع تلقائياً:</b> الزيارات حسب المنطقة، والتقارير، وحالة المشاريع ونسب إنجازها. أضف أنت:</div>
+ <div class="card">${fld(M,'other','أعمال ومهام أخرى (كل سطر بند)','textarea',{rows:3})}${fld(M,'problems','المشكلات والمعوقات','textarea',{rows:3})}${fld(M,'proposals','المقترحات','textarea',{rows:3})}${fld(M,'response','سرعة الاستجابة والتواصل (اختياري)','textarea',{rows:2,ph:'مثال: تم الرد على 12 إحالة خلال 3 أيام عمل في المتوسط'})}</div>`;
+ bind(app,M);$('#mon').onchange=e=>{S.view.month2=e.target.value;render()};
+ const blocks=()=>{const B=[...headerBlock(),{t:'title',text:'تقرير الإنجاز الشهري'},{t:'sub',text:'شهر '+monthName(m)},{t:'p',b:true,text:SET().recipient},{t:'p',text:'السلام عليكم ورحمة الله وبركاته،،،\nنرفع إليكم ملخص الأعمال المنجزة خلال الشهر، وذلك على النحو الآتي:'}];let h=0;
+  B.push({t:'h',text:`${++h}/ ملخص الأداء:`},{t:'table',head:['البند','العدد'],widths:[70,30],rows:[['الزيارات الميدانية المنفذة',`${done.length} من ${V.length} مخططة`],['التقارير الفنية المعدة',String(R.length)],['التقارير المسلمة في موعدها',`${ontime} من ${done.length}`],['زيارات متابعة المشاريع',String(mins.length)],['المشاريع القائمة',String(P.length)]]});
+  if(done.length){B.push({t:'h',text:`${++h}/ الزيارات الميدانية:`});const regs=[...new Set(done.map(v=>v.region||'أخرى'))];B.push({t:'table',head:['م','المسجد','المنطقة','التاريخ','الغرض'],widths:[6,28,14,14,38],rows:done.map((v,i)=>[String(i+1),v.mosque+(v.mosqueNo?' ('+v.mosqueNo+')':''),v.region||'',fmtD(v.date),v.purpose||''])});B.push({t:'p',text:'التوزيع حسب المنطقة: '+regs.map(r=>`${r} (${done.filter(v=>(v.region||'أخرى')===r).length})`).join('، ')})}
+  if(R.length)B.push({t:'h',text:`${++h}/ التقارير الفنية:`},{t:'table',head:['م','التقرير','التاريخ','التوصية','الأولوية'],widths:[5,30,13,40,12],rows:R.map((r,i)=>[String(i+1),RTYPES[r.rtype].label+' – '+(r.mosque||''),fmtD(r.visitDate),(r.recommendation||'').slice(0,140),r.priority||''])});
+  if(P.length)B.push({t:'h',text:`${++h}/ المشاريع:`},{t:'table',head:['المشروع','المقاول','الإنجاز','الحالة','ملاحظات'],widths:[28,18,10,14,30],rows:P.map(p=>{const dl=(p.delays||[]).filter(d=>(d.date||'').startsWith(m)).map(d=>d.cause).join('؛ ');return[p.name||p.mosque,p.contractor||'',projProgress(p)+'%',p.status,dl?'تأخير: '+dl:((p.payments||[]).filter(x=>x.status==='مستحقة').map(x=>x.stage+' مستحقة').join('، '))]})});
+  if(lines(M.other).length)B.push({t:'h',text:`${++h}/ أعمال ومهام أخرى:`},{t:'list',items:listItems(M.other)});
+  if(M.response)B.push({t:'h',text:`${++h}/ الاستجابة والتواصل:`},{t:'p',text:M.response});
+  if(lines(M.problems).length)B.push({t:'h',text:`${++h}/ المشكلات والمعوقات:`},{t:'list',items:listItems(M.problems)});
+  if(lines(M.proposals).length)B.push({t:'h',text:`${++h}/ المقترحات:`},{t:'list',items:listItems(M.proposals)});
+  B.push({t:'p',text:'وتفضلوا بقبول فائق الاحترام والتقدير،،،'},{t:'sign',lines:[SET().name,SET().title]});return B};
+ $('#pv').onclick=()=>showPreview(blocks(),'تقرير الإنجاز الشهري - '+monthName(m));$('#wd').onclick=()=>exportWord(blocks(),'تقرير الإنجاز الشهري - '+monthName(m))}
+
+/* ============ المبادرات ============ */
+const IST=['فكرة','قيد الإعداد','معروضة على رئيس القسم','معتمدة','قيد التنفيذ','منفذة'];
+function newInit(x={}){return Object.assign({id:'i'+uid(),type:'initiative',title:'',status:'فكرة',summary:'',problem:'',goals:'',steps:'',kpis:'',impact:'',cost:{rows:[],reserve:0,vat:0},created:Date.now()},x)}
+function seedInits(){return[newInit({title:'دليل صيانة المساجد بمحافظة البريمي',status:'قيد الإعداد',summary:'إعداد دليل عملي موحد لصيانة المساجد ومرافقها يُستخدم من المهندسين ومشرفي المساجد والوكلاء، يحدد البنود الدورية ومواصفات المواد المعتمدة وجداول الفحص.',problem:'تتكرر أعطال متشابهة في المساجد (تسرب السطح، تلف التمديدات، المكيفات، الصوت)، وتُعالج غالباً بعد حدوثها وبمواصفات متفاوتة، مما يرفع التكلفة ويؤخر الاستجابة.',goals:'توحيد مواصفات المواد وأعمال الصيانة في المحافظة\nالانتقال من الصيانة الطارئة إلى الصيانة الوقائية\nتسهيل إعداد التقارير والتكاليف التقديرية\nتمكين الوكلاء من الصيانة البسيطة بشكل صحيح',steps:'حصر الأعطال المتكررة من تقارير السنتين الأخيرتين – شهر\nإعداد مسودة الدليل (البنود، المواصفات، الجداول الدورية، قوائم الفحص) – شهران\nمراجعة المسودة مع رئيس القسم والمختصين بالمشاريع – أسبوعان\nتجربة الدليل على 10 مساجد في مناطق مختلفة – شهر\nاعتماد الدليل وتعميمه على المشرفين والوكلاء – أسبوعان',kpis:'انخفاض البلاغات الطارئة بنسبة 30% خلال سنة\nتوحيد مواصفات بنود الصيانة في جميع التكاليف التقديرية\nتعميم الدليل على جميع مشرفي المساجد',impact:'خفض تكاليف الصيانة وإطالة عمر المباني ورفع جاهزية المساجد.',cost:{rows:[{d:'طباعة الدليل (100 نسخة)',q:'',n:'100',p:'3'},{d:'ورشة تعريفية للمشرفين والوكلاء',q:'',n:'1',p:'150'}],reserve:0,vat:0}}),
+ newInit({title:'الفحص الدوري لسلامة المساجد قبل رمضان والأعياد',status:'فكرة',summary:'حملة فحص مجدولة لسلامة المساجد الأكثر ازدحاماً قبل شهر رمضان وصلاتي العيدين، تشمل الكهرباء والتكييف والصوت والسلامة والعناصر الإنشائية.',problem:'تزداد كثافة المصلين في رمضان والأعياد، وأي عطل في التكييف أو الصوت أو الكهرباء، أو خطر إنشائي كسقوط جدار (كما في مصلى العيدين 30/180)، يؤثر على سلامة المصلين وراحتهم.',goals:'ضمان جاهزية المساجد والمصليات قبل المواسم\nاكتشاف المخاطر الإنشائية والكهربائية مبكراً\nإعداد قائمة صيانة عاجلة بالأولوية قبل الموسم',steps:'تحديد المساجد والمصليات ذات الكثافة المرتفعة في كل منطقة – قبل الموسم بشهرين\nجدولة زيارات الفحص حسب المنطقة باستخدام قائمة الفحص الموحدة – 3 أسابيع\nإصدار تقرير مجمع بالمخاطر والأولويات والتكلفة – أسبوع\nتنفيذ الصيانة العاجلة ومتابعتها – قبل الموسم بأسبوع',kpis:'فحص 100% من المساجد المستهدفة قبل الموسم\nمعالجة جميع البنود «الخطرة» قبل الموسم\nعدم تسجيل أعطال حرجة خلال الموسم',impact:'رفع مستوى السلامة وتحسين صورة الخدمة المقدمة للمصلين.',cost:{rows:[],reserve:0,vat:0}})]}
+function vInits(app){app=fresh(app);const L=byType('initiative');app.innerHTML=`<h2 class="pg">المبادرات والتميز<span class="sp"></span><button class="btn" id="nI">+ مبادرة</button></h2><div class="card list" style="padding:0">${L.map(i=>`<div class="it" data-id="${i.id}"><div class="m"><div class="t">💡 ${esc(i.title||'مبادرة بدون عنوان')}</div><div class="mut">${esc((i.summary||'').slice(0,110))}</div></div><span class="pill ${i.status==='معتمدة'||i.status==='منفذة'?'g':i.status==='معروضة على رئيس القسم'?'b':''}">${i.status}</span></div>`).join('')||'<div class="it mut">لا توجد مبادرات.</div>'}</div>`;
+ $('#nI').onclick=()=>{const i=newInit();save(i,true);go('init',i.id)};$$('.it[data-id]',app).forEach(el=>el.onclick=()=>go('init',el.dataset.id))}
+function vInit(app){app=fresh(app);const I=S.items.get(S.view.id);if(!I)return go('init');
+ app.innerHTML=`<div class="bar row"><button class="btn ghost sm" id="back">→ المبادرات</button><span style="flex:1"></span><button class="btn sm" id="pv">👁️ معاينة / PDF</button><button class="btn sm sec" id="wd">⬇️ Word</button><button class="btn sm red" id="del">🗑</button></div>
+ <div class="card"><div class="grid">${fld(I,'title','عنوان المبادرة','text',{full:true})}${fld(I,'status','الحالة','select',{options:IST})}</div></div>
+ <div class="card">${fld(I,'summary','نبذة مختصرة','textarea',{rows:3})}${fld(I,'problem','المشكلة / المبرر','textarea',{rows:3})}${fld(I,'goals','الأهداف (كل سطر هدف)','textarea',{rows:4})}${fld(I,'steps','خطة التنفيذ (كل سطر خطوة – المدة)','textarea',{rows:5})}${fld(I,'kpis','مؤشرات النجاح','textarea',{rows:3})}${fld(I,'impact','الأثر المتوقع','textarea',{rows:2})}</div>
+ <details class="card" open><summary>التكلفة التقديرية للمبادرة</summary><div class="bd">${costEditor(I.cost,'cost')}</div></details>`;
+ bind(app,I,k=>{if(k.startsWith('cost.'))refreshCost(app,I.cost,'cost')});bindCost(app,I.cost,'cost',()=>save(I));
+ const blocks=()=>{const B=[...headerBlock(),{t:'title',text:'مقترح مبادرة'},{t:'sub',text:I.title},{t:'p',b:true,text:SET().recipient},{t:'p',text:'السلام عليكم ورحمة الله وبركاته،،،\nيسرني أن أعرض عليكم المبادرة التالية للتكرم بالاطلاع والتوجيه:'}];let h=0;
+  if(I.summary)B.push({t:'h',text:`${++h}/ نبذة عن المبادرة:`},{t:'p',text:I.summary});if(I.problem)B.push({t:'h',text:`${++h}/ المبرر:`},{t:'p',text:I.problem});
+  if(lines(I.goals).length)B.push({t:'h',text:`${++h}/ الأهداف:`},{t:'list',items:listItems(I.goals)});
+  if(lines(I.steps).length){B.push({t:'h',text:`${++h}/ خطة التنفيذ:`});B.push({t:'table',head:['م','الخطوة','المدة'],widths:[6,70,24],rows:lines(I.steps).map((l,i)=>{const[a,...b]=l.split(/\s[–-]\s/);return[String(i+1),a,b.join(' – ')]})})}
+  if(I.cost.rows.some(x=>x.d))B.push({t:'h',text:`${++h}/ التكلفة التقديرية:`},costBlock(I.cost));
+  if(lines(I.kpis).length)B.push({t:'h',text:`${++h}/ مؤشرات النجاح:`},{t:'list',items:listItems(I.kpis)});if(I.impact)B.push({t:'h',text:`${++h}/ الأثر المتوقع:`},{t:'p',text:I.impact});
+  B.push({t:'p',text:'وتفضلوا بقبول فائق الاحترام والتقدير،،،'},{t:'sign',lines:['مقدم المبادرة:',SET().name,SET().title]});return B};
+ $('#back').onclick=()=>go('init');$('#del').onclick=async()=>{if(await ask('حذف المبادرة؟','حذف')){await remove(I);go('init')}};
+ $('#pv').onclick=()=>showPreview(blocks(),safeName('مقترح مبادرة - '+I.title));$('#wd').onclick=()=>exportWord(blocks(),safeName('مقترح مبادرة - '+I.title))}
+
+/* ============ الإعدادات والنسخ الاحتياطي ============ */
+function vSettings(app){app=fresh(app);const s=SET();
+ app.innerHTML=`<h2 class="pg">الإعدادات</h2>
+ <div class="card"><div class="grid">${fld(s,'name','الاسم في التقارير')}${fld(s,'title','المسمى الوظيفي')}${fld(s,'admin','الإدارة')}${fld(s,'reportDays','مهلة كتابة التقرير بعد الزيارة (أيام)','number')}${fld(s,'recipient','المرسل إليه في الخطابات','text',{full:true})}</div></div>
+ <div class="card"><b>الترويسة أعلى التقارير</b><div class="grid" style="margin-top:8px"><label class="f"><span>إظهار الترويسة</span><select data-k="showHeader"><option value="true"${s.showHeader?' selected':''}>نعم</option><option value=""${s.showHeader?'':' selected'}>لا</option></select></label>${fld(s,'headerLines','نص الترويسة (إن لم تُرفع صورة)','textarea',{rows:3})}</div>
+ <div class="row" style="margin-top:8px"><button class="btn sec" id="hImg">🖼️ رفع صورة الترويسة الرسمية</button>${s.headerImage?'<button class="btn red sm" id="hDel">إزالة الصورة</button>':''}</div>${s.headerImage?`<img src="${s.headerImage}" style="max-width:100%;margin-top:8px;border:1px solid var(--line)">`:'<p class="mut">صوّر أو اقصص الجزء العلوي من ورقة رسمية (الشعار والاسم) وارفعه هنا، ليظهر أعلى كل تقرير.</p>'}</div>
+ <div class="card">${fld(s,'regions','المناطق (كل سطر منطقة)','textarea',{rows:5})}</div>
+ <div class="card"><b>النسخ الاحتياطي ونقل البيانات</b><p class="mut">البيانات محفوظة على هذا الجهاز وهذا المتصفح فقط. خذ نسخة احتياطية أسبوعياً، واستعملها لنقل بياناتك بين الهاتف والحاسوب.</p><div class="row"><button class="btn" id="bk">⬇️ تنزيل نسخة احتياطية</button><button class="btn sec" id="rs">⬆️ استرجاع من نسخة</button></div><p class="mut" id="usage"></p></div>`;
+ bind(app,s,(k,el)=>{if(k==='showHeader'){s.showHeader=!!el.value;save(s)}});
+ $('#hImg').onclick=async()=>{const[f]=await pickFiles({multiple:false});if(!f)return;s.headerImage=await compress(f,1800,.9);save(s,true);render()};
+ const hd=$('#hDel');if(hd)hd.onclick=()=>{s.headerImage='';save(s,true);render()};
+ $('#bk').onclick=async()=>{toast('جارٍ تجهيز النسخة…');const data={app:'mohandis-mara',v:1,at:new Date().toISOString(),items:[...S.items.values()],photos:await DB.allPhotos()};dl(new Blob([JSON.stringify(data)],{type:'application/json'}),`نسخة احتياطية - مساعد المهندس - ${todayISO()}.json`)};
+ $('#rs').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(d.app!=='mohandis-mara')throw new Error('الملف ليس نسخة من هذا البرنامج');if(!(await ask(`استرجاع ${d.items.length} عنصر و${d.photos.length} صورة؟ (تُدمج مع البيانات الحالية)`,'استرجاع')))return;for(const[k,v]of d.photos)await DB.putPhoto(k,v);for(const it of d.items){const cur=S.items.get(it.id);if(!cur||(it.updated||0)>=(cur.updated||0)){S.items.set(it.id,it);await DB.put(it)}}toast('تم الاسترجاع ✔');render()}catch(e){toast('فشل الاسترجاع: '+e.message,5000)}};i.click()};
+ if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{$('#usage').textContent=`المساحة المستخدمة: ${(e.usage/1048576).toFixed(1)} ميجابايت`}).catch(()=>{})}
+
+/* ============ التشغيل ============ */
+(async()=>{await DB.open();try{for(const it of await DB.all())S.items.set(it.id,it)}catch(e){console.warn(e)}
+ if(!S.items.get('settings')){save(Object.assign({},DEF_SET),true)}else{const s=S.items.get('settings');for(const k in DEF_SET)if(s[k]===undefined)s[k]=DEF_SET[k]}
+ if(!byType('initiative').length&&!S.items.get('seeded')){seedInits().forEach(i=>save(i,true));save({id:'seeded',type:'meta'},true)}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ render()})();
+</script>
+</body>
+</html>
