@@ -153,6 +153,7 @@ header.top{background:linear-gradient(135deg,#0f766e,#134e4a);box-shadow:0 2px 1
  .cd{min-height:46px}.hero .hg{font-size:18px}
 }
 @media(min-width:641px){.morebtn{display:none!important}}
+@media(min-width:641px) and (max-width:1350px){#tabs button{padding:6px 7px;font-size:13.5px}.brand{font-size:15px}}
 /* الوضع الليلي */
 [data-theme=dark]{--bg:#0b1514;--card:#12201f;--line:#23403c;--mut:#94a3b8;color-scheme:dark}
 [data-theme=dark] body{color:#e2e8f0}
@@ -193,7 +194,7 @@ header.top{background:linear-gradient(135deg,#0f766e,#134e4a);box-shadow:0 2px 1
 <div id="toast"></div>
 <script>
 "use strict";
-const APP_VER='2026-12-03.6';
+const APP_VER='2026-12-03.7';
 /* ============ أدوات عامة ============ */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -343,12 +344,12 @@ function formModal(title,fields,obj,onSave,{del}={}){const o=JSON.parse(JSON.str
 
 /* ============ التنقل ============ */
 const PRI=['home','cal','visits','corr'];
-const TABS=[['home','🏠','الرئيسية'],['cal','📅','التقويم'],['corr','📨','المراسلات'],['visits','🗓️','الزيارات'],['reports','📝','التقارير'],['projects','🏗️','المشاريع'],['mosques','🕌','المساجد'],['monthly','📊','الإنجاز'],['init','💡','المبادرات'],['settings','⚙️','الإعدادات']];
+const TABS=[['home','🏠','الرئيسية'],['cal','📅','التقويم'],['corr','📨','المراسلات'],['visits','🗓️','الزيارات'],['reports','📝','التقارير'],['projects','🏗️','المشاريع'],['qty','🧮','الكميات'],['mosques','🕌','المساجد'],['monthly','📊','الإنجاز'],['init','💡','المبادرات'],['settings','⚙️','الإعدادات']];
 function fresh(el){const host=el.id==='app'?el:$('#app');const d=document.createElement('div');host.replaceChildren(d);return d}
 function go(tab,id){S.view={tab,id};render();window.scrollTo(0,0)}
 function renderTabs(){const cur=S.view.tab==='site'?'projects':S.view.tab;$('#tabs').innerHTML=TABS.map(([k,i,l])=>`<button class="${cur===k?'on':''}${PRI.includes(k)?' pri':''}" data-t="${k}"><span>${i}</span> ${l}</button>`).join('')+`<button class="morebtn${PRI.includes(cur)?'':' on'}" id="moreB"><span>☰</span> ${PRI.includes(cur)?'المزيد':esc((TABS.find(x=>x[0]===cur)||['','','المزيد'])[2])}</button>`;$$('#tabs button[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));$('#moreB').onclick=moreMenu}
 function render(){renderTabs();const v=S.view;const app=$('#app');
- const f={cal:vCal,site:vSite,corr:v.id?vCorr:vCorrs,mosques:v.id?vMosque:vMosques,home:vHome,reports:v.id?vReport:vReports,visits:vVisits,projects:v.id?vProject:vProjects,monthly:vMonthly,init:v.id?vInit:vInits,settings:vSettings}[v.tab];
+ const f={qty:vQtys,cal:vCal,site:vSite,corr:v.id?vCorr:vCorrs,mosques:v.id?vMosque:vMosques,home:vHome,reports:v.id?vReport:vReports,visits:vVisits,projects:v.id?vProject:vProjects,monthly:vMonthly,init:v.id?vInit:vInits,settings:vSettings}[v.tab];
  f(app);hydrate($('#app'));addMics($('#app'))}
 
 /* ============ الرئيسية ============ */
@@ -405,7 +406,7 @@ function vReport(app){app=fresh(app);const r=S.items.get(S.view.id);if(!r)return
  ${sec('notes',fld(r,'notes','الملاحظات الفنية','textarea',{rows:4}))}
  ${sec('progress',`<div class="grid">${fld(r,'progress','نسبة الإنجاز / البناء %','number',{ph:'20'})}${fld(r,'paymentStage','الدفعة المرتبطة','text',{ph:'الدفعة الأولى من مساهمة الوزارة'})}</div>`)}
  ${sec('opinion',`${fld(r,'opinion','الرأي الفني والتقييم','textarea',{rows:4})}<div style="margin-top:10px"><b>التوصية (إلزامية، واضحة وقابلة للتنفيذ)</b> <span class="${recOk?'ok':'warn'}" id="recSt">${recOk?'✔ جيدة':'✖ اكتب توصية واضحة'}</span></div><div class="row" style="margin:6px 0"><button class="btn sm" id="smart">✨ صياغة ذكية للرأي والتوصية والأولوية</button></div><div class="chips">${RECS.map((c,i)=>`<span class="chip" data-rc="${i}">${esc(c.slice(0,38))}…</span>`).join('')}</div>${fld(r,'recommendation','نص التوصية','textarea',{rows:3})}<div class="grid" style="margin-top:8px">${fld(r,'recBy','الجهة المنفذة (اختياري)','text',{ph:'المقاول / وكيل المسجد / الإدارة'})}${fld(r,'recWithin','المدة المقترحة (اختياري)','text',{ph:'شهر واحد'})}</div>`)}
- ${sec('cost',costEditor(r.cost,'cost'),r.rtype==='cost',r.cost.rows.length?'الإجمالي: '+money(costTotals(r.cost).grand)+' ر.ع':'')}
+ ${sec('cost',`<div class="row" style="margin-bottom:8px"><button class="btn sm ghost" id="toQto">🧮 احسب الكميات بالحاسبة ثم انقلها هنا</button></div>`+costEditor(r.cost,'cost'),r.rtype==='cost',r.cost.rows.length?'الإجمالي: '+money(costTotals(r.cost).grand)+' ر.ع':'')}
  ${sec('attach',fld(r,'attachments','المرفقات (كل سطر مرفق)','textarea',{rows:3}),false)}
  ${sec('pairs',pairsEditor(r))}
  ${sec('photos',photosEditor(r),true,photoCount(r)+' صورة')}`;
@@ -418,7 +419,7 @@ function vReport(app){app=fresh(app);const r=S.items.get(S.view.id);if(!r)return
   if(k.startsWith('cost.'))refreshCost(app,r.cost,'cost')});
  $('#back').onclick=()=>go('reports');
  $('#pv').onclick=()=>previewReport(r);$('#wd').onclick=async()=>{await exportWord(await reportBlocks(r),reportFileName(r))};
- $('#stpl').onclick=()=>saveAsTpl(r);
+ $('#stpl').onclick=()=>saveAsTpl(r);{const tq=$('#toQto',app);if(tq)tq.onclick=()=>{const q=newQto({title:'كميات '+(r.mosque||''),mosque:r.mosque,mosqueNo:r.mosqueNo});save(q,true);S.view={tab:'qty',id:q.id,calc:'paint'};render()}}
  {const mf=$('#mfill',app);if(mf)mf.onclick=()=>{const m=findMaster(r.mosque,r.mosqueNo,r.wilayat);if(!m)return;r.mosque=r.mosque||m.name;r.wilayat=m.wilayat;r.town=m.village||r.town;if(+m.area)r.area=n2(m.area)+' م²';if(capTxt(m))r.capacity=capTxt(m);if(plotTxt(m))r.plot=plotTxt(m);save(r,true);toast('عُبئت بيانات المسجد ✔');render()};const mc=$('#mcont',app);if(mc)mc.onclick=async()=>{const m=findMaster(r.mosque,r.mosqueNo,r.wilayat);if(!m)return;if((r.contents||'').trim()&&!(await ask('استبدال المحتويات الحالية بمحتويات القائمة؟','استبدال')))return;r.contents=masterContents(m);save(r,true);render()}}
  $('#dup').onclick=()=>{const c=JSON.parse(JSON.stringify(r));c.id='r'+uid();c.status='مسودة';c.visitDate=todayISO();c.photoGroups=c.photoGroups.map(g=>({...g,photos:[]}));c.pairs=[];c.created=Date.now();save(c,true);toast('أُنشئت نسخة بدون الصور');go('reports',c.id)};
  $('#del').onclick=async()=>{if(await ask('حذف التقرير وصوره نهائياً من هذا الجهاز؟','حذف')){await remove(r);for(const v of byType('visit'))if(v.reportId===r.id){v.reportId='';save(v)}go('reports')}};
@@ -1148,7 +1149,7 @@ function vCal(app){app=fresh(app);const m=S.view.cm||monthISO();const[y,mm]=m.sp
  $('#addV').onclick=()=>editVisit({date:sel},()=>render())}
 
 /* ============ القائمة السريعة (+) والمزيد ============ */
-function fabMenu(){const items=[['📝','تقرير جديد',()=>tplPicker()],['📍','مسجد قريب',nearbyModal],['🔍','بحث',searchModal],['🗓️','زيارة',()=>editVisit({},()=>render())],['📨','مراسلة',()=>{const c=newCorr();save(c,true);go('corr',c.id)}],['📥','استيراد المراسلات',importCorrModal],['🏗️','مشروع',()=>{const p=newProject();save(p,true);go('projects',p.id)}]];
+function fabMenu(){const items=[['📝','تقرير جديد',()=>tplPicker()],['📍','مسجد قريب',nearbyModal],['🔍','بحث',searchModal],['🧮','حساب كميات',()=>{const q=newQto();save(q,true);S.view={tab:'qty',id:q.id,calc:'conc'};render()}],['🗓️','زيارة',()=>editVisit({},()=>render())],['📨','مراسلة',()=>{const c=newCorr();save(c,true);go('corr',c.id)}],['📥','استيراد المراسلات',importCorrModal],['🏗️','مشروع',()=>{const p=newProject();save(p,true);go('projects',p.id)}]];
  const ps=byType('project').filter(p=>p.status!=='منتهي');if(ps.length===1){const p=ps[0];items.push(['📅','يومية الموقع',()=>{const ex=sdOf(p.id,'dsr').find(d=>d.date===todayISO());const d=ex||sdNew(p,'dsr');S.view={tab:'site',id:p.id,doc:d.id};render()}],['📸','ملاحظة موقع',async()=>{const f=await pickFiles({camera:true,multiple:false});const ids=f.length?await addFiles(f):[];const d=sdNew(p,'snag',ids[0]?{beforePhoto:ids[0]}:{});S.view={tab:'site',id:p.id,doc:d.id};render()}])}
  modal(`<h3>إضافة سريعة</h3><div class="qgrid">${items.map((x,i)=>`<button class="qbtn" data-q="${i}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div>`,(m,close)=>{$$('[data-q]',m).forEach(b=>b.onclick=()=>{close();items[+b.dataset.q][2]()})})}
 function moreMenu(){modal(`<h3>كل الأقسام</h3><div class="qgrid">${TABS.map(([k,i,l])=>`<button class="qbtn" data-t2="${k}"><span>${i}</span>${l}</button>`).join('')}</div>`,(m,close)=>{$$('[data-t2]',m).forEach(b=>b.onclick=()=>{close();go(b.dataset.t2)})})}
@@ -1237,6 +1238,73 @@ function nearbyModal(){const M=[...master().byNo.values()].filter(okCoord);if(!M
 
 /* ============ المشاركة ============ */
 const canShareFiles=()=>{try{return !IN_FRAME&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})]})}catch(e){return false}};
+
+/* ============ حساب الكميات ============ */
+const r2=x=>Math.round(x*100)/100,up=x=>Math.ceil(x-1e-9);
+const CALCS={
+ conc:{ar:'خرسانة مسلحة',ico:'🧱',note:'الحجم = الطول × العرض × الارتفاع × العدد. الحديد بنسبة كجم/م³ حسب العنصر. نسبة الهالك قابلة للتعديل.',
+  inputs:[{k:'el',l:'العنصر',t:'sel',opt:['قواعد','أعمدة','جسور / ميدات','بلاطة سقف','بلاطة أرضية']},{k:'L',l:'الطول',u:'م'},{k:'W',l:'العرض',u:'م'},{k:'H',l:'الارتفاع / السماكة',u:'م'},{k:'n',l:'العدد',def:1},{k:'waste',l:'الهالك',def:5,u:'%'},{k:'ratio',l:'حديد التسليح',u:'كجم/م³',def:''},{k:'mix',l:'الخلط',t:'sel',opt:['جاهزة','يدوي 1:2:4']}],
+  run:v=>{const vol=v.L*v.W*v.H*(v.n||1);const vw=vol*(1+v.waste/100);const ratio=v.ratio||({'قواعد':90,'أعمدة':160,'جسور / ميدات':130,'بلاطة سقف':100,'بلاطة أرضية':60}[v.el]||100);const R=[{d:`خرسانة مسلحة – ${v.el}`,qty:r2(vw),unit:'م³'},{d:`حديد تسليح – ${v.el} (${ratio} كجم/م³)`,qty:r2(vol*ratio/1000),unit:'طن'}];
+   if(v.mix==='يدوي 1:2:4')R.push({d:'إسمنت (كيس 50 كجم)',qty:up(vw*6.4),unit:'كيس'},{d:'رمل',qty:r2(vw*0.45),unit:'م³'},{d:'ركام (حصى)',qty:r2(vw*0.9),unit:'م³'});return R}},
+ steel:{ar:'حديد بالأسياخ',ico:'🔩',note:'وزن السيخ = القطر² ÷ 162 كجم لكل متر.',
+  inputs:[{k:'d',l:'القطر',t:'sel',opt:['8','10','12','14','16','18','20','25','32'],u:'مم'},{k:'len',l:'طول السيخ',u:'م'},{k:'n',l:'عدد الأسياخ',def:1},{k:'waste',l:'الهالك',def:3,u:'%'}],
+  run:v=>{const kg=v.d*v.d/162*v.len*v.n*(1+v.waste/100);return[{d:`حديد تسليح قطر ${v.d} مم (${r2(v.d*v.d/162)} كجم/م)`,qty:r2(kg/1000),unit:'طن'},{d:`عدد أسياخ 12 م قطر ${v.d}`,qty:up(v.len*v.n*(1+v.waste/100)/12),unit:'سيخ'}]}},
+ block:{ar:'طابوق',ico:'🧱',note:'12.5 طابوقة لكل م² (40×20 سم). تُطرح الفتحات. المونة حسب سماكة الطابوق.',
+  inputs:[{k:'L',l:'طول الجدران الكلي',u:'م'},{k:'H',l:'الارتفاع',u:'م'},{k:'open',l:'مساحة الفتحات (أبواب/نوافذ)',u:'م²',def:0},{k:'th',l:'سماكة الطابوق',t:'sel',opt:['20','15','10'],u:'سم'},{k:'waste',l:'الهالك',def:5,u:'%'}],
+  run:v=>{const a=Math.max(0,v.L*v.H-v.open);const mort=a*({20:0.025,15:0.019,10:0.013}[v.th]||0.02);return[{d:`طابوق ${v.th} سم`,qty:r2(a),unit:'م²'},{d:`عدد الطابوق ${v.th} سم`,qty:up(a*12.5*(1+v.waste/100)),unit:'طابوقة'},{d:'إسمنت للمونة (كيس 50 كجم)',qty:up(mort*8),unit:'كيس'},{d:'رمل للمونة',qty:r2(mort*1.1),unit:'م³'}]}},
+ plaster:{ar:'لياسة',ico:'🪣',note:'سماكة 2 سم بنسبة 1:4. الأسقف تُحسب بمساحتها.',
+  inputs:[{k:'A',l:'المساحة',u:'م²'},{k:'sides',l:'عدد الأوجه',def:1},{k:'th',l:'السماكة',def:2,u:'سم'},{k:'waste',l:'الهالك',def:10,u:'%'}],
+  run:v=>{const a=v.A*(v.sides||1);const m=a*v.th/100*(1+v.waste/100);return[{d:'لياسة إسمنتية',qty:r2(a),unit:'م²'},{d:'إسمنت (كيس 50 كجم)',qty:up(m*8.5),unit:'كيس'},{d:'رمل ناعم',qty:r2(m*1.15),unit:'م³'}]}},
+ paint:{ar:'أصباغ',ico:'🎨',note:'التغطية حوالي 10 م² للتر لكل طبقة، والبرايمر 12 م² للتر. السطل 18 لتر.',
+  inputs:[{k:'A',l:'مساحة الجدران والأسقف',u:'م²'},{k:'coats',l:'عدد الطبقات',def:2},{k:'cov',l:'التغطية',def:10,u:'م²/لتر'},{k:'primer',l:'طبقة أساس',t:'sel',opt:['نعم','لا']},{k:'putty',l:'معجون',t:'sel',opt:['نعم','لا']}],
+  run:v=>{const L=v.A*v.coats/v.cov;const R=[{d:`صبغ (${v.coats} طبقة)`,qty:r2(v.A),unit:'م²'},{d:'دهان',qty:up(L),unit:'لتر'},{d:'دهان (سطل 18 لتر)',qty:up(L/18),unit:'سطل'}];if(v.primer==='نعم')R.push({d:'برايمر (سطل 18 لتر)',qty:up(v.A/12/18),unit:'سطل'});if(v.putty==='نعم')R.push({d:'معجون (كيس 20 كجم)',qty:up(v.A/15),unit:'كيس'});return R}},
+ tile:{ar:'بلاط وسيراميك',ico:'⬜',note:'الهالك 10%. اللاصق: كيس 20 كجم لكل 4 م². الترويب: 1 كجم لكل 5 م².',
+  inputs:[{k:'L',l:'الطول',u:'م'},{k:'W',l:'العرض',u:'م'},{k:'size',l:'مقاس البلاطة',t:'sel',opt:['60×60','80×80','40×40','30×60','30×30','20×20'],u:'سم'},{k:'skirt',l:'نعلات (وزرة) بطول المحيط',t:'sel',opt:['نعم','لا']},{k:'waste',l:'الهالك',def:10,u:'%'}],
+  run:v=>{const a=v.L*v.W;const[s1,s2]=String(v.size).split('×').map(x=>+x/100);const R=[{d:`بلاط ${v.size} سم`,qty:r2(a*(1+v.waste/100)),unit:'م²'},{d:`عدد بلاطات ${v.size}`,qty:up(a*(1+v.waste/100)/(s1*s2)),unit:'بلاطة'},{d:'لاصق بلاط (كيس 20 كجم)',qty:up(a/4),unit:'كيس'},{d:'ترويبة',qty:up(a/5),unit:'كجم'}];if(v.skirt==='نعم')R.push({d:'نعلات (وزرة)',qty:r2(2*(v.L+v.W)*1.05),unit:'م.ط'});return R}},
+ wp:{ar:'عزل مائي للسطح',ico:'💧',note:'اللفة 10 م² مع تراكب 12%. يُضاف ارتفاع الرفع على الدروة.',
+  inputs:[{k:'L',l:'طول السطح',u:'م'},{k:'W',l:'عرض السطح',u:'م'},{k:'up',l:'ارتفاع الرفع على الجدران',def:0.3,u:'م'},{k:'type',l:'النوع',t:'sel',opt:['لفائف بيتومين','عزل سائل (أكريليك/بولي يوريثان)']},{k:'thermal',l:'عزل حراري (بوليسترين)',t:'sel',opt:['نعم','لا']}],
+  run:v=>{const a=v.L*v.W+2*(v.L+v.W)*v.up;const R=[{d:`عزل مائي – ${v.type}`,qty:r2(a),unit:'م²'}];if(v.type==='لفائف بيتومين')R.push({d:'لفائف عزل (10 م²)',qty:up(a*1.12/10),unit:'لفة'},{d:'برايمر بيتوميني',qty:up(a*0.3),unit:'لتر'});else R.push({d:'مادة العزل السائل (طبقتان، 1.5 كجم/م²)',qty:up(a*1.5),unit:'كجم'});if(v.thermal==='نعم')R.push({d:'ألواح عزل حراري بوليسترين 5 سم',qty:r2(v.L*v.W*1.05),unit:'م²'});return R}},
+ exc:{ar:'حفر وردم',ico:'⛏️',note:'معامل الانتفاش 25% لحساب نقل المخلفات، والشاحنة 16 م³. الردم بعد خصم حجم الأساسات.',
+  inputs:[{k:'L',l:'الطول',u:'م'},{k:'W',l:'العرض',u:'م'},{k:'D',l:'العمق',u:'م'},{k:'struct',l:'حجم الخرسانة داخل الحفر',def:0,u:'م³'}],
+  run:v=>{const ex=v.L*v.W*v.D;const fill=Math.max(0,ex-v.struct);return[{d:'حفر',qty:r2(ex),unit:'م³'},{d:'ردم ودمك على طبقات',qty:r2(fill),unit:'م³'},{d:'نقل الفائض للمكب',qty:r2(Math.max(0,ex-fill)*1.25),unit:'م³'},{d:'عدد نقلات الشاحنة (16 م³)',qty:up(Math.max(0,ex-fill)*1.25/16),unit:'نقلة'}]}},
+ carpet:{ar:'سجاد وسعة المصلين',ico:'🕌',note:'عمق الصف 1.2 م، ومساحة المصلي 0.6 م بعرض الصف. الهالك 5%.',
+  inputs:[{k:'L',l:'طول القاعة (عمودي على القبلة)',u:'م'},{k:'W',l:'عرض القاعة (موازٍ لجدار القبلة)',u:'م'},{k:'waste',l:'الهالك',def:5,u:'%'}],
+  run:v=>{const rows=Math.floor(v.L/1.2),per=Math.floor(v.W/0.6);return[{d:'سجاد مساجد',qty:r2(v.L*v.W*(1+v.waste/100)),unit:'م²'},{d:'عدد الصفوف',qty:rows,unit:'صف',info:1},{d:'السعة التقريبية للمصلين',qty:rows*per,unit:'مصلٍ',info:1}]}},
+ ac:{ar:'أحمال التكييف',ico:'❄️',note:'تقدير أولي: طن تبريد لكل 10–12 م² للمساجد في الأجواء الحارة. يُراجع بحساب أحمال تفصيلي للمشاريع الكبيرة.',
+  inputs:[{k:'A',l:'مساحة القاعة',u:'م²'},{k:'f',l:'م² لكل طن',def:11},{k:'unit',l:'سعة الوحدة',t:'sel',opt:['2','2.5','3','4','5'],u:'طن'}],
+  run:v=>{const t=v.A/v.f;return[{d:'حمل التبريد المطلوب',qty:r2(t),unit:'طن',info:1},{d:'حمل التبريد',qty:Math.round(t*12000),unit:'BTU/h',info:1},{d:`وحدات تكييف سعة ${v.unit} طن`,qty:up(t/+v.unit),unit:'وحدة'}]}}};
+function newQto(x={}){return Object.assign({id:'q'+uid(),type:'qto',title:'ورقة كميات',mosque:'',mosqueNo:'',date:todayISO(),rows:[],created:Date.now()},x)}
+function calcVals(c,inp){const v={};for(const f of c.inputs){const raw=inp[f.k]??f.def??(f.opt?f.opt[0]:'');v[f.k]=f.t==='sel'?raw:num(raw)}return v}
+function vQtys(app){app=fresh(app);if(S.view.id)return vQto(app);const L=byType('qto').sort((a,b)=>b.updated-a.updated);
+ app.innerHTML=`<h2 class="pg">🧮 حساب الكميات<span class="sp"></span><button class="btn" id="nQ">+ ورقة كميات جديدة</button></h2>
+ <div class="card mut">اختر الحاسبة، وأدخل الأبعاد، فتُحسب الكميات والمواد تلقائياً وتُجمع في «ورقة كميات». ضع أسعار الوحدات لتطلع التكلفة، ثم انقلها إلى جدول التكلفة في تقرير، أو إلى جدول كميات مشروع.</div>
+ <div class="card"><b>الحاسبات المتاحة</b><div class="qgrid" style="margin-top:8px">${Object.entries(CALCS).map(([k,c])=>`<button class="qbtn" data-nc="${k}"><span>${c.ico}</span>${esc(c.ar)}</button>`).join('')}</div></div>
+ <div class="card list" style="padding:0">${L.map(q=>`<div class="it" data-id="${q.id}"><div class="m"><div class="t">🧮 ${esc(q.title)}</div><div class="mut">${esc(q.mosque||'')} · ${q.rows.length} بند · ${fmtD(q.date)}${q.rows.some(r=>num(r.rate))?' · '+money(q.rows.reduce((a,r)=>a+num(r.qty)*num(r.rate),0))+' ر.ع':''}</div></div></div>`).join('')||'<div class="it mut">لا توجد أوراق كميات بعد.</div>'}</div>`;
+ const mk=calc=>{const q=newQto();save(q,true);S.view={tab:'qty',id:q.id,calc};render()};
+ $('#nQ').onclick=()=>mk('');$$('[data-nc]',app).forEach(b=>b.onclick=()=>mk(b.dataset.nc));$$('.it[data-id]',app).forEach(el=>el.onclick=()=>{S.view={tab:'qty',id:el.dataset.id};render()})}
+function vQto(app){const q=S.items.get(S.view.id);if(!q){S.view={tab:'qty'};return render()}const ck=S.view.calc||'';const C=CALCS[ck];q.inp=q.inp||{};const inp=q.inp[ck]=q.inp[ck]||{};
+ const tot=q.rows.reduce((a,r)=>a+num(r.qty)*num(r.rate),0);
+ app.innerHTML=`${mosqueDatalist()}<div class="bar row"><button class="btn ghost sm" id="back">→ الكميات</button><span style="flex:1"></span><button class="btn sm" id="pv">👁️ معاينة / PDF</button><button class="btn sm sec" id="wd">⬇️ Word</button><button class="btn sm sec" id="toRep">↪ إلى تكلفة تقرير</button><button class="btn sm sec" id="toBoq">↪ إلى BOQ مشروع</button><button class="btn sm red" id="del">🗑</button></div>
+ <div class="card"><div class="grid">${fld(q,'title','عنوان الورقة')}${fld(q,'mosque','المسجد','text',{list:'dlMosques'})}${fld(q,'mosqueNo','رقم الحصر')}${fld(q,'date','التاريخ','date')}</div></div>
+ <div class="card"><b>اختر الحاسبة</b><div class="chips" style="margin-top:6px">${Object.entries(CALCS).map(([k,c])=>`<span class="chip" data-c="${k}" style="${k===ck?'background:var(--c);color:#fff':''}">${c.ico} ${esc(c.ar)}</span>`).join('')}</div>
+ ${C?`<div class="grid" style="margin-top:8px">${C.inputs.map(f=>`<label class="f"><span>${esc(f.l)}${f.u?' ('+esc(f.u)+')':''}</span>${f.t==='sel'?`<select data-ci="${f.k}">${f.opt.map(o=>`<option${o===(inp[f.k]??f.opt[0])?' selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input data-ci="${f.k}" inputmode="decimal" value="${esc(inp[f.k]??f.def??'')}"${f.k==='ratio'?' placeholder="تلقائي حسب العنصر"':''}>`}</label>`).join('')}<label class="f"><span>الموقع / الوصف (اختياري)</span><input data-ci="loc" value="${esc(inp.loc||'')}" placeholder="مثال: قاعة الصلاة"></label></div>
+  <div id="cres" style="margin-top:10px"></div><p class="mut">💡 ${esc(C.note)}</p><div class="row"><button class="btn" id="addR">➕ إضافة النتائج للورقة</button></div>`:'<p class="mut">اختر حاسبة من الأعلى.</p>'}</div>
+ <div class="card"><b>ورقة الكميات (${q.rows.length} بند)</b><div class="tw" style="margin-top:6px"><table class="t"><tr><th style="width:30px">م</th><th>البند</th><th style="width:90px">الكمية</th><th style="width:70px">الوحدة</th><th style="width:95px">سعر الوحدة</th><th style="width:95px">الإجمالي</th><th style="width:34px"></th></tr>${q.rows.map((r,i)=>`<tr><td>${i+1}</td><td><input data-qr="${i}.d" value="${esc(r.d)}"></td><td><input data-qr="${i}.qty" value="${esc(r.qty)}" inputmode="decimal"></td><td><input data-qr="${i}.unit" value="${esc(r.unit)}"></td><td><input data-qr="${i}.rate" value="${esc(r.rate||'')}" inputmode="decimal" placeholder="ر.ع"></td><td class="qt" data-i="${i}">${num(r.rate)?money(num(r.qty)*num(r.rate)):''}</td><td><button class="btn sm red" data-qx="${i}">✕</button></td></tr>`).join('')}</table></div>
+ <div class="row" style="margin-top:6px"><button class="btn sm sec" id="addM">+ بند يدوي</button><b id="qtot" style="margin-inline-start:auto">${tot?'الإجمالي: '+money(tot)+' ر.ع':''}</b></div></div>`;
+ bind(app,q,(k,el,ch)=>{if((k==='mosque'||k==='mosqueNo')&&ch&&autofillMosque(q,q.mosque)){save(q);render()}});
+ const res=()=>C?C.run(calcVals(C,inp)).map(r=>({...r,d:r.d+(inp.loc?' – '+inp.loc:'')})):[];
+ const showRes=()=>{const el=$('#cres',app);if(!el)return;const R=res();el.innerHTML=`<table class="t"><tr><th>الناتج</th><th style="width:110px">الكمية</th><th style="width:80px">الوحدة</th></tr>${R.map(r=>`<tr${r.info?' style="opacity:.7"':''}><td>${esc(r.d)}${r.info?' <span class="mut">(للعلم)</span>':''}</td><td><b>${isFinite(r.qty)?r.qty.toLocaleString('en-US'):'—'}</b></td><td>${esc(r.unit)}</td></tr>`).join('')}</table>`};showRes();
+ app.addEventListener('input',e=>{const el=e.target;if(el.dataset.ci){inp[el.dataset.ci]=el.value;save(q);showRes()}else if(el.dataset.qr){const[i,c]=el.dataset.qr.split('.');q.rows[+i][c]=el.value;save(q);const r=q.rows[+i];const td=$(`.qt[data-i="${i}"]`,app);if(td)td.textContent=num(r.rate)?money(num(r.qty)*num(r.rate)):'';const t=q.rows.reduce((a,r)=>a+num(r.qty)*num(r.rate),0);$('#qtot',app).textContent=t?'الإجمالي: '+money(t)+' ر.ع':''}});
+ app.addEventListener('change',e=>{if(e.target.dataset.ci){inp[e.target.dataset.ci]=e.target.value;save(q);showRes()}});
+ $('#back').onclick=()=>{S.view={tab:'qty'};render()};$$('[data-c]',app).forEach(c=>c.onclick=()=>{S.view.calc=c.dataset.c;render()});
+ const ad=$('#addR',app);if(ad)ad.onclick=()=>{const R=res().filter(r=>!r.info&&isFinite(r.qty)&&r.qty>0);if(!R.length)return toast('أدخل الأبعاد أولاً');q.rows.push(...R.map(r=>({d:r.d,qty:String(r.qty),unit:r.unit,rate:''})));save(q,true);toast(`أُضيف ${R.length} بند للورقة`);render()};
+ $('#addM').onclick=()=>{q.rows.push({d:'',qty:'',unit:'',rate:''});save(q,true);render()};
+ $$('[data-qx]',app).forEach(b=>b.onclick=()=>{q.rows.splice(+b.dataset.qx,1);save(q,true);render()});
+ $('#del').onclick=async()=>{if(await ask('حذف ورقة الكميات؟','حذف')){await remove(q);S.view={tab:'qty'};render()}};
+ const blocks=()=>{const T=q.rows.reduce((a,r)=>a+num(r.qty)*num(r.rate),0);const priced=q.rows.some(r=>num(r.rate));return[...headerBlock(),{t:'title',text:'جدول حساب الكميات'},{t:'sub',text:q.title},{t:'kv',rows:[['المسجد',[q.mosque,q.mosqueNo&&'('+q.mosqueNo+')'].filter(Boolean).join(' ')],['التاريخ',fmtD(q.date)]].filter(x=>x[1])},{t:'table',head:priced?['م','البند','الكمية','الوحدة','سعر الوحدة','الإجمالي (ر.ع)']:['م','البند','الكمية','الوحدة'],widths:priced?[6,42,13,10,13,16]:[6,60,18,16],rows:[...q.rows.map((r,i)=>priced?[String(i+1),r.d,String(r.qty),r.unit,r.rate?money(num(r.rate)):'',num(r.rate)?money(num(r.qty)*num(r.rate)):'']:[String(i+1),r.d,String(r.qty),r.unit]),...(priced?[['','الإجمالي','','','',money(T)]]:[])],totals:priced?1:0},{t:'p',text:'ملاحظة: الكميات محسوبة بمعاملات تقديرية شائعة وتُراجع حسب المخططات والمواصفات المعتمدة.'},{t:'sign',lines:['أعده:',SET().name,SET().title]}]};
+ $('#pv').onclick=()=>showPreview(blocks(),safeName('حساب كميات - '+q.title+(q.mosque?' - '+q.mosque:'')));$('#wd').onclick=()=>exportWord(blocks(),safeName('حساب كميات - '+q.title));
+ $('#toRep').onclick=()=>{if(!q.rows.length)return toast('الورقة فارغة');const R=byType('report').filter(r=>r.rtype!=='progress').sort((a,b)=>b.updated-a.updated).slice(0,15);modal(`<h3>نقل البنود إلى تكلفة تقرير</h3><div class="list">${R.map((r,i)=>`<div class="it" data-ri="${i}"><div class="m"><div class="t">${esc(r.mosque||'تقرير')}</div><div class="mut">${RTYPES[r.rtype].label} · ${fmtD(r.visitDate)}</div></div></div>`).join('')}<div class="it" data-ri="-1"><div class="m"><div class="t">➕ تقرير تكلفة تقديرية جديد</div></div></div></div>`,(m,close)=>{$$('[data-ri]',m).forEach(el=>el.onclick=()=>{close();const i=+el.dataset.ri;const r=i<0?(()=>{const x=newReport({rtype:'cost',mosque:q.mosque,mosqueNo:q.mosqueNo});if(x.mosque)autofillMosque(x,x.mosque);return x})():R[i];r.cost=r.cost||{rows:[],reserve:10,vat:5};r.cost.rows.push(...q.rows.map(x=>({d:x.d+(x.unit?` (${x.unit})`:''),q:'',n:String(x.qty),p:String(x.rate||'')})));save(r,true);toast(`نُقل ${q.rows.length} بند إلى التقرير`);go('reports',r.id)})})};
+ $('#toBoq').onclick=()=>{if(!q.rows.length)return toast('الورقة فارغة');const P=byType('project');if(!P.length)return toast('لا توجد مشاريع');modal(`<h3>نقل البنود إلى جدول كميات مشروع</h3><div class="list">${P.map((p,i)=>`<div class="it" data-pi="${i}"><div class="m"><div class="t">🏗️ ${esc(p.name||p.mosque)}</div><div class="mut">${(p.boq||[]).length} بند حالياً</div></div></div>`).join('')}</div>`,(m,close)=>{$$('[data-pi]',m).forEach(el=>el.onclick=()=>{close();const p=P[+el.dataset.pi];p.boq=p.boq||[];const n0=p.boq.length;p.boq.push(...q.rows.map((x,i)=>({code:String(n0+i+1),item:x.d,unit:x.unit,qty:String(x.qty),rate:String(x.rate||'')})));save(p,true);toast(`نُقل ${q.rows.length} بند إلى BOQ`);go('site',p.id)})})}}
 
 /* ============ الإعدادات والنسخ الاحتياطي ============ */
 function vSettings(app){app=fresh(app);const s=SET();
