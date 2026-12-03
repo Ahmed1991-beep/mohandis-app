@@ -9,3 +9,4 @@
 - المزامنة: مستودع GitHub خاص (الافتراضي Ahmed1991-beep/mohandis-data) عبر GitHub REST من المتصفح. data/items.json (العناصر + tomb للمحذوفات، الأحدث updated يفوز) وphotos/<id>.jpg. المفتاح في localStorage فقط (mohandis-sync-token) ولا يُحفظ في items أو النسخ الاحتياطية.
 - ملف الموقع والجودة: عناصر type=sitedoc مرتبطة بمشروع (projectId, kind, no, status, f). المخططات في DOCS (حقول text/num/date/time/sel/area/rows/check/tpl/photo؛ حقول الصور تنتهي بـ Photo)، والتقارير المولّدة في GENS/genBlocks، والتقييم في sdEval. بنود BOQ في project.boq.
 - عند كل تحديث: غيّر APP_VER في index.html (يظهر للمستخدم شريط «يوجد تحديث جديد»).
+- sw.js: عمل دون اتصال (الشبكة أولاً ثم الكاش). قوالب التقارير: BUILTIN_TPL + عناصر type=tpl. البحث: searchAll. التأشير على الصور: annotate(pid,onSave) ينشئ صورة جديدة بمعرف جديد (حتى تُرفع بالمزامنة).
