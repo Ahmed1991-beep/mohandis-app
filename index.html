@@ -197,7 +197,7 @@ header.top{background:linear-gradient(135deg,#0f766e,#134e4a);box-shadow:0 2px 1
 <div id="toast"></div>
 <script>
 "use strict";
-const APP_VER='2026-12-03.8';
+const APP_VER='2026-12-03.9';
 /* ============ أدوات عامة ============ */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -325,7 +325,7 @@ function importMosquesModal(){modal(`<h3>📥 استيراد قائمة مساج
   for(const r of rows.slice(hi+1)){const g=k=>ix[k]>=0?String(r[ix[k]]??'').trim():'';const no=normNoRaw(g('no'));if(!no||!g('name'))continue;const wil=g('wilayat').replace(/ـ/g,'').replace(/ه$/,'ة');
    const o={id:'mq:'+no,type:'mosquedb',no,name:displayName(g('name'),g('mtype')),rawName:g('name'),wilayat:wil,village:g('village'),lat:g('lat'),lng:g('lng'),building:g('building'),status:g('status'),capClass:g('capClass'),mtype:g('mtype'),area:g('area')&&+g('area')?String(+(+g('area')).toFixed(2)):'',cap:g('cap')&&+g('cap')?g('cap'):'',friday:g('friday'),quran:g('quran'),elec:g('elec'),water:g('water'),ac:g('ac'),lamps:g('lamps'),flats:g('flats'),shops:g('shops'),imamHouse:g('imamHouse'),women:g('women'),visits:g('visits'),lastVisit:xlDate(g('lastVisit')),firstVisit:xlDate(g('firstVisit')),notes:g('notes'),outL:g('outL'),outW:g('outW'),inL:g('inL'),inW:g('inW'),taraweeh:g('taraweeh'),hall:g('hall'),street:g('street'),city:g('city'),road:g('road'),land:g('land'),survey:g('survey'),extInsp:g('extInsp'),intInsp:g('intInsp'),annex:g('annex'),shelves:g('shelves'),awqaf:g('awqaf'),waterSt:g('waterSt'),elecNote:g('elecNote'),waterNote:g('waterNote'),fin:g('fin'),agent:g('agent'),sup:g('sup'),supPhone:g('supPhone'),updated:now};
    S.items.set(o.id,o);await DB.put(o);n++}
-  mDirty();SET().mosqueListAt=todayISO();save(SET(),true);toast(`استُورد ${n} مسجد ✔`,4000);close();render()}catch(e){R.innerHTML=`<span class="warn">تعذرت القراءة: ${esc(e.message)}</span>`}};i.click()}})}
+  mDirty();for(const o of S.items.values())if(['report','visit','corr','project'].includes(o.type)&&(o.mosque||o.mosqueNo)&&!o._mq){if(autofillMosque(o,o.mosque))save(o)}SET().mosqueListAt=todayISO();save(SET(),true);toast(`استُورد ${n} مسجد ✔`,4000);close();render()}catch(e){R.innerHTML=`<span class="warn">تعذرت القراءة: ${esc(e.message)}</span>`}};i.click()}})}
 function normNoRaw(n){const m=String(n||'').match(/(\d{1,3})\s*\/\s*(\d{1,3})/);return m?`${+m[1]}/${+m[2]}`:''}
 
 /* ============ ربط الحقول ============ */
@@ -394,7 +394,7 @@ function vReport(app){app=fresh(app);const r=S.items.get(S.view.id);if(!r)return
   ${fld(r,'wilayat','الولاية','text',{list:'dlW'})}${fld(r,'town','البلدة / المنطقة')}
   ${fld(r,'area','مساحة الأرض / المسجد','text',{ph:'1319 م²'})}${fld(r,'capacity','السعة','text',{ph:'600 مصلٍ'})}${fld(r,'plot','رقم الأرض / الرسم المساحي')}${fld(r,'age','عمر المسجد','text',{ph:'حوالي 45 سنة'})}${fld(r,'density','الكثافة السكانية','select',{options:['','منخفضة','متوسطة','مرتفعة']})}
   ${fld(r,'visitDate','تاريخ الزيارة','date')}${fld(r,'attendees','بحضور (اختياري)','text',{ph:'مشرف المباني حاتم السناني'})}
-  ${(()=>{const mm=findMaster(r.mosque,r.mosqueNo,r.wilayat);return mm?`<div style="grid-column:1/-1" class="row"><span class="pill g">🕌 مرتبط بقائمة الوزارة: ${esc(mm.no)}</span><button class="btn sm ghost" id="mfill">⬇️ تعبئة بيانات المسجد من القائمة</button><button class="btn sm ghost" id="mcont">📋 تعبئة المحتويات من القائمة</button>${mm.extInsp||mm.intInsp?`<span class="mut" title="${esc((mm.extInsp||'')+' '+(mm.intInsp||''))}">📝 للقائمة ملاحظات معاينة سابقة (في ملف المسجد)</span>`:''}</div>`:''})()}
+  ${(()=>{const mm=findMaster(r.mosque,r.mosqueNo,r.wilayat);return !mm&&(r.mosque||r.mosqueNo)?`<div style="grid-column:1/-1" class="warn">${master().size?'⚠️ المسجد غير موجود في قائمة الوزارة بهذا الاسم أو الرقم. اختره من القائمة المنسدلة لتظهر بياناته.':'⚠️ قائمة مساجد الوزارة غير مستوردة على هذا الجهاز، لذلك لا تظهر بيانات المسجد. <button class="btn sm" id="impMq">📥 استيراد القائمة</button>'}</div>`:mm?`<div style="grid-column:1/-1" class="row"><span class="pill g">🕌 مرتبط بقائمة الوزارة: ${esc(mm.no)}</span><button class="btn sm ghost" id="mfill">⬇️ تعبئة بيانات المسجد من القائمة</button><button class="btn sm ghost" id="mcont">📋 تعبئة المحتويات من القائمة</button>${mm.extInsp||mm.intInsp?`<span class="mut" title="${esc((mm.extInsp||'')+' '+(mm.intInsp||''))}">📝 للقائمة ملاحظات معاينة سابقة (في ملف المسجد)</span>`:''}</div>`:''})()}
   ${fld(r,'purpose','الغرض من الزيارة','text',{list:'dlPur',full:true})}
   ${fld(r,'introExtra','نص إضافي للمقدمة (اختياري)','textarea',{full:true,rows:2})}
  </div><datalist id="dlPur">${PURPOSES.map(x=>`<option>${x}</option>`).join('')}</datalist><p class="mut" id="introPv" style="margin:8px 0 0"></p></div></details>
@@ -416,13 +416,13 @@ function vReport(app){app=fresh(app);const r=S.items.get(S.view.id);if(!r)return
  const intro=()=>{$('#introPv').textContent='المقدمة: '+introText(r)};intro();
  bind(app,r,(k,el,changed)=>{intro();
   if(k==='rtype'&&changed){render();return}
-  if((k==='mosque'||k==='mosqueNo')&&changed&&autofillMosque(r,r.mosque)){save(r);render();return}
+  if((k==='mosque'||k==='mosqueNo')&&changed){autofillMosque(r,r.mosque);save(r);render();return}
   if(k==='status'&&changed&&r.status==='مرسل'){for(const c of byType('corr'))if((c.reportId===r.id||(r.corrNo&&c.no===r.corrNo))&&c.status!=='منجزة'){c.status='منجزة';c.doneDate=todayISO();save(c,true);toast('أُغلقت المراسلة '+c.no+' تلقائياً ✔')}}
   if(k==='recommendation'){const ok=(r.recommendation||'').trim().length>=15;const s=$('#recSt');s.className=ok?'ok':'warn';s.textContent=ok?'✔ جيدة':'✖ اكتب توصية واضحة'}
   if(k.startsWith('cost.'))refreshCost(app,r.cost,'cost')});
  $('#back').onclick=()=>go('reports');
  $('#pv').onclick=()=>previewReport(r);$('#wd').onclick=async()=>{await exportWord(await reportBlocks(r),reportFileName(r))};
- $('#stpl').onclick=()=>saveAsTpl(r);{const tq=$('#toQto',app);if(tq)tq.onclick=()=>{const q=newQto({title:'كميات '+(r.mosque||''),mosque:r.mosque,mosqueNo:r.mosqueNo});save(q,true);S.view={tab:'qty',id:q.id,calc:'paint'};render()}}
+ $('#stpl').onclick=()=>saveAsTpl(r);{const im=$('#impMq',app);if(im)im.onclick=importMosquesModal}{const tq=$('#toQto',app);if(tq)tq.onclick=()=>{const q=newQto({title:'كميات '+(r.mosque||''),mosque:r.mosque,mosqueNo:r.mosqueNo});save(q,true);S.view={tab:'qty',id:q.id,calc:'paint'};render()}}
  {const mf=$('#mfill',app);if(mf)mf.onclick=()=>{const m=findMaster(r.mosque,r.mosqueNo,r.wilayat);if(!m)return;r.mosque=r.mosque||m.name;r.wilayat=m.wilayat;r.town=m.village||r.town;if(+m.area)r.area=n2(m.area)+' م²';if(capTxt(m))r.capacity=capTxt(m);if(plotTxt(m))r.plot=plotTxt(m);save(r,true);toast('عُبئت بيانات المسجد ✔');render()};const mc=$('#mcont',app);if(mc)mc.onclick=async()=>{const m=findMaster(r.mosque,r.mosqueNo,r.wilayat);if(!m)return;if((r.contents||'').trim()&&!(await ask('استبدال المحتويات الحالية بمحتويات القائمة؟','استبدال')))return;r.contents=masterContents(m);save(r,true);render()}}
  $('#dup').onclick=()=>{const c=JSON.parse(JSON.stringify(r));c.id='r'+uid();c.status='مسودة';c.visitDate=todayISO();c.photoGroups=c.photoGroups.map(g=>({...g,photos:[]}));c.pairs=[];c.created=Date.now();save(c,true);toast('أُنشئت نسخة بدون الصور');go('reports',c.id)};
  $('#del').onclick=async()=>{if(await ask('حذف التقرير وصوره نهائياً من هذا الجهاز؟','حذف')){await remove(r);for(const v of byType('visit'))if(v.reportId===r.id){v.reportId='';save(v)}go('reports')}};
@@ -1173,9 +1173,10 @@ function vHome(app){app=fresh(app);const t=todayISO(),m=monthISO();const V=byTyp
  <div class="card"><b>زيارات الشهر حسب المنطقة</b><div style="margin-top:8px">${regs.some(r=>r.v)?hbars(regs):'<p class="mut">لا زيارات مخططة هذا الشهر.</p>'}</div></div>
  <div class="card"><b>تقدم المشاريع</b> <span class="mut" style="font-size:12px">الخط = الوقت المنقضي</span><div style="margin-top:8px">${P.length?hbars(P.map(p=>{const pr=projProgress(p),tp=timePct(p);return{l:p.name||p.mosque||'مشروع',v:pr,max:100,txt:pr+'%',mark:tp,c:tp!=null&&tp-pr>15?'#dc2626':'var(--c)'}})):'<p class="mut">لا مشاريع قائمة.</p>'}</div></div></div>
  <div class="card"><b>تنبيهات ومتابعة (${A.length})</b><div style="margin-top:8px">${A.length?A.slice(0,showAll?999:6).map((a,i)=>`<div class="alert ${a.c}" data-i="${i}">${a.c==='r'?'⛔':a.c==='i'?'ℹ️':'⚠️'} ${esc(a.t)}</div>`).join('')+(A.length>6&&!showAll?`<button class="btn sm ghost" id="allA">عرض الكل (${A.length})</button>`:''):'<div class="ok">لا توجد تنبيهات. كل شيء تحت السيطرة ✔</div>'}</div></div>
+ ${master().size?'':'<div class="alert" id="noMq">⚠️ قائمة مساجد الوزارة غير مستوردة على هذا الجهاز، فلا تظهر بيانات المساجد (المساحة، السعة، القرية…). اضغط هنا لاستيراد ملف Excel.</div>'}
  ${DB.ok?'':'<div class="card warn">التخزين غير متاح في هذا المتصفح.</div>'}`;
  $$('.alert',app).forEach(el=>el.onclick=()=>A[+el.dataset.i].go());$$('[data-ag]',app).forEach(el=>el.onclick=()=>ag[+el.dataset.ag].go());$$('[data-go]',app).forEach(el=>el.onclick=()=>go(el.dataset.go));
- $('#toCal').onclick=()=>go('cal');const rh=$('#rtH');if(rh)rh.onclick=()=>routeFor(byType('visit').filter(v=>v.date===t&&v.status!=='ملغاة'));const aa=$('#allA');if(aa)aa.onclick=()=>{S.view.allA=1;render()}}
+ $('#toCal').onclick=()=>go('cal');{const nm=$('#noMq',app);if(nm)nm.onclick=importMosquesModal}const rh=$('#rtH');if(rh)rh.onclick=()=>routeFor(byType('visit').filter(v=>v.date===t&&v.status!=='ملغاة'));const aa=$('#allA');if(aa)aa.onclick=()=>{S.view.allA=1;render()}}
 
 /* ============ البحث الشامل ============ */
 function searchAll(q){const k=AR_N(q);if(k.length<2)return[];const R=[];const add=(o,ico,t,sub,g,rank)=>R.push({ico,t,sub,g,rank,exact:AR_N(o.no||o.mosqueNo||'')===k});
@@ -1313,15 +1314,16 @@ function vQto(app){const q=S.items.get(S.view.id);if(!q){S.view={tab:'qty'};retu
 function mqSearch(q){const k=AR_N(q);if(!k)return[];const isNum=/^\d/.test(k);const out=[];const seen=new Set();const kk=k.replace(/\s+/g,'');
  for(const m of master().byNo.values()){let sc=-1;if(isNum){const rev=m.no.split('/').reverse().join('/');if(m.no===kk||rev===kk)sc=0;else if(m.no.startsWith(kk)||rev.startsWith(kk))sc=1;else if(m.no.includes(kk))sc=2}else{const raw=AR_N(m.name),nk=nameKey(m.name),qk=nameKey(k);if(nk.startsWith(qk)||raw.startsWith(k))sc=0;else if(raw.includes(k)||nk.includes(qk))sc=1;else if(AR_N(m.village).includes(k))sc=3}
   if(sc>=0){out.push({sc,name:m.name,no:m.no,sub:[m.village,m.wilayat].filter(Boolean).join('، '),lv:m.lastVisit,st:/غير مأهول|مهجور|مهدوم/.test(m.status||'')?m.status:''});seen.add(m.no)}}
- for(const x of mosques().values()){const n=x.no?normNo(x.no):'';if(n&&seen.has(n))continue;if(AR_N(x.name+' '+(x.no||'')).includes(k))out.push({sc:2,name:x.name,no:x.no||'',sub:x.wilayat||x.region||'من بياناتك'})}
+ for(const x of mosques().values()){const n=x.no?normNo(x.no):'';if(n&&seen.has(n))continue;if(AR_N(x.name)===k)continue;if(AR_N(x.name+' '+(x.no||'')).includes(k))out.push({sc:2,name:x.name,no:x.no||'',sub:x.wilayat||x.region||'من بياناتك'})}
  return out.sort((a,b)=>a.sc-b.sc||a.name.localeCompare(b.name,'ar')).slice(0,10)}
 let MQ={box:null,inp:null,R:[],i:-1};
 function mqClose(){if(MQ.box){MQ.box.remove();MQ.box=null}MQ.inp=null;MQ.R=[];MQ.i=-1}
 function mqShow(inp){const R=mqSearch(inp.value);MQ.inp=inp;MQ.R=R;MQ.i=R.length?0:-1;if(!MQ.box){MQ.box=document.createElement('div');MQ.box.className='mqbox';document.body.appendChild(MQ.box)}
  if(!inp.value.trim()){mqClose();return}
  MQ.box.innerHTML=R.length?R.map((r,i)=>`<div class="mqi${i===MQ.i?' on':''}" data-mi="${i}"><b>🕌 ${esc(r.name)}</b>${r.no?` <span class="mqn">${esc(r.no)}</span>`:''}<div class="mut">${esc(r.sub||'')}${r.lv?' · آخر زيارة '+fmtD(r.lv):''}${r.st?' · '+esc(r.st):''}</div></div>`).join(''):`<div class="mqi mut">لا يوجد مسجد مطابق${master().size?'':' – استورد قائمة المحافظة من «المساجد» لتظهر كل المساجد'}</div>`;
+ if(!master().size)MQ.box.innerHTML+=`<div class="mqi" data-mimp="1" style="background:#fef3c7;color:#78350f">⚠️ <b>قائمة مساجد الوزارة غير مستوردة على هذا الجهاز</b>، لذلك تظهر الأسماء فقط بدون البيانات. <u>اضغط هنا للاستيراد</u></div>`;
  const b=inp.getBoundingClientRect();Object.assign(MQ.box.style,{top:(b.bottom+window.scrollY+2)+'px',left:(b.left+window.scrollX)+'px',width:Math.max(b.width,260)+'px'});
- $$('[data-mi]',MQ.box).forEach(el=>el.onpointerdown=e=>{e.preventDefault();mqPick(+el.dataset.mi)})}
+ $$('[data-mi]',MQ.box).forEach(el=>el.onpointerdown=e=>{e.preventDefault();mqPick(+el.dataset.mi)});const mi=$('[data-mimp]',MQ.box);if(mi)mi.onpointerdown=e=>{e.preventDefault();mqClose();importMosquesModal()}}
 function mqPick(i){const r=MQ.R[i],inp=MQ.inp;if(!r||!inp)return;const root=inp.closest('.mod .box')||inp.closest('.card')||inp.closest('#app')||document;
  const nameEl=$('[data-mq="name"]',root),noEl=$('[data-mq="no"]',root);mqClose();
  if(nameEl){nameEl.value=r.name;nameEl.dispatchEvent(new Event('input',{bubbles:true}))}if(noEl){noEl.value=r.no;noEl.dispatchEvent(new Event('input',{bubbles:true}))}
