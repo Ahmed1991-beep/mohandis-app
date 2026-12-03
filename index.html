@@ -141,7 +141,7 @@ canvas.sig{border:1px dashed #94a3b8;border-radius:10px;width:100%;height:200px;
 <div id="toast"></div>
 <script>
 "use strict";
-const APP_VER='2026-12-03.2';
+const APP_VER='2026-12-03.3';
 /* ============ أدوات عامة ============ */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -1042,7 +1042,7 @@ function vSettings(app){app=fresh(app);const s=SET();
  if(!S.items.get('settings')){save(Object.assign({},DEF_SET),true)}else{const s=S.items.get('settings');for(const k in DEF_SET)if(s[k]===undefined)s[k]=DEF_SET[k]}
  if(!byType('initiative').length&&!S.items.get('seeded')){seedInits().forEach(i=>save(i,true));save({id:'seeded',type:'meta'},true)}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- render();syncLabel();checkUpdate();setInterval(checkUpdate,30*60e3);$('#syncBtn').onclick=()=>syncOn()?syncNow(false):go('settings');if(syncOn())syncNow(true)})();
+ render();syncLabel();checkUpdate();if(IN_FRAME){const b=document.createElement('div');b.style.cssText='background:#fef3c7;color:#78350f;padding:8px 12px;text-align:center;font-size:14px';b.innerHTML='هذه نسخة للعرض داخل Claude، والمزامنة لا تعمل فيها. افتح النسخة الكاملة: <a href="https://ahmed1991-beep.github.io/mohandis-app/" target="_blank" rel="noopener" style="color:#0f766e;font-weight:700">ahmed1991-beep.github.io/mohandis-app</a>';document.body.insertBefore(b,$('main'))}setInterval(checkUpdate,30*60e3);$('#syncBtn').onclick=()=>syncOn()?syncNow(false):go('settings');if(syncOn())syncNow(true)})();
 </script>
 </body>
 </html>
